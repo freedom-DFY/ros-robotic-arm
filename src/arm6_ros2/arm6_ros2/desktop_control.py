@@ -16,6 +16,9 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Int32MultiArray, String
 from std_srvs.srv import SetBool, Trigger
 
+PANEL_PARAMETERS = ['motor_ids', 'home_ticks', 'home_on_enable', 'calibration_confirmed',
+                    'geometry_confirmed', 'gripper_closed_ticks', 'gripper_open_ticks',
+                    'gripper_wraps_zero']
 
 class DesktopControl:
     def __init__(self, node, origin_file):
@@ -186,13 +189,13 @@ class DesktopControl:
             rclpy.spin_once(self.node, timeout_sec=0.)
         now = time.monotonic()
         if self.param_future is None and now-self.last_param_request > 3. and self.param_client.services_are_ready():
-            names = ['motor_ids', 'home_ticks', 'home_on_enable', 'calibration_confirmed', 'geometry_confirmed']
+            names = PANEL_PARAMETERS
             self.param_future = self.param_client.get_parameters(names)
             self.last_param_request = now
         if self.param_future is not None and self.param_future.done():
             try:
                 response = self.param_future.result()
-                names = ['motor_ids', 'home_ticks', 'home_on_enable', 'calibration_confirmed', 'geometry_confirmed']
+                names = PANEL_PARAMETERS
                 self.parameters = dict(zip(names, map(parameter_value_to_python, response.values)))
                 self.ids = self.parameters['motor_ids']
                 if self.origin is None:
@@ -241,7 +244,10 @@ class DesktopControl:
                 values[3].set(f'{(self.ticks[index]-self.origin[index])*360/4096:+.2f}°'
                               if self.origin is not None else '—')
             tick = self.ticks[6]
-            self.gripper.set(f'连续 tick {tick}；单圈 {tick%4096}；3180 闭合 / 4376（280）张开')
+            closed = self.parameters.get('gripper_closed_ticks')
+            opened = self.parameters.get('gripper_open_ticks')
+            endpoints = f'{closed} 闭合 / {opened} 张开' if closed is not None and opened is not None else '等待读取开闭端点'
+            self.gripper.set(f'连续 tick {tick}；单圈 {tick%4096}；{endpoints}')
         if self.origin is not None:
             self.origin_text.set(f'当前用户原点：{self.origin}；重新设定只改变操作参考，不改变电机限位或 CAD 几何参数。')
         self.root.after(50, self.poll)

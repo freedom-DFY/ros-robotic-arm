@@ -72,7 +72,7 @@ def test_zero_input_stops_immediately_without_rebasing_loaded_goals():
 @pytest.mark.parametrize('axis,index,sign', [(3, 5, 1), (3, 5, -1), (4, 6, 1), (4, 6, -1)])
 def test_stream_stops_at_encoder_endpoint_and_allows_reverse(axis, index, sign):
     ticks = [3449, 1227, 1416, 1117, 1298, 2525, 3548]
-    ticks[index] = (4090 if sign > 0 else 5) if index == 5 else (4370 if sign > 0 else 3186)
+    ticks[index] = (4090 if sign > 0 else 5) if index == 5 else (4290 if sign > 0 else 3086)
     model, servo, actual, goals, load = setup_servo(ticks, [0]*7)
     intent = np.zeros(5)
     intent[axis] = sign
@@ -86,7 +86,7 @@ def test_stream_stops_at_encoder_endpoint_and_allows_reverse(axis, index, sign):
             break
     else:
         pytest.fail('Did not stop at the endpoint')
-    endpoint = (4095 if sign > 0 else 0) if index == 5 else (4376 if sign > 0 else 3180)
+    endpoint = (4095 if sign > 0 else 0) if index == 5 else (4296 if sign > 0 else 3080)
     assert goals[index] == endpoint
     for _ in range(10):
         assert servo.step(intent, actual, goals, 1/30)[0] is None

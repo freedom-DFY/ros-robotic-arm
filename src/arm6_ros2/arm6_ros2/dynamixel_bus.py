@@ -37,6 +37,7 @@ class DynamixelBus:
         self.port = PortHandler(device)
         self.packet = PacketHandler(2.0)
         self.reader = GroupSyncRead(self.port, self.packet, PRESENT_POSITION, 4)
+        self.health_reader = GroupSyncRead(self.port, self.packet, HARDWARE_ERROR, 1)
         self.writer = GroupSyncWrite(self.port, self.packet, GOAL_POSITION, 4)
         try:
             if not self.port.openPort() or not self.port.setBaudRate(baud):
@@ -48,6 +49,8 @@ class DynamixelBus:
                 models.append(model)
                 if not self.reader.addParam(motor_id):
                     raise RuntimeError("Failed to add motor {} to sync read".format(motor_id))
+                if not self.health_reader.addParam(motor_id):
+                    raise RuntimeError("Failed to add motor {} to health sync read".format(motor_id))
             self.models = tuple(models)
         except Exception:
             self.port.closePort()
@@ -90,7 +93,7 @@ class DynamixelBus:
         if self.gripper_wrap_limits is not None:
             if not self.possibly_enabled:
                 # Re-anchor only while disarmed. A reboot near raw 0 must not
-                # cause a one-turn jump when the canonical endpoint is 4376.
+                # cause a one-turn jump when the canonical endpoint is above 4095.
                 single = positions[-1] % 4096
                 canonical = single if single >= self.gripper_wrap_limits[0] else single + 4096
                 self.gripper_offset = positions[-1] - canonical
@@ -128,6 +131,7 @@ class DynamixelBus:
                 return
 
         diagnostics = []
+        snapshot = {}
         for name, address, size in (
             ('present_position', PRESENT_POSITION, 4),
             ('torque_enable', TORQUE_ENABLE, 1),
@@ -140,21 +144,32 @@ class DynamixelBus:
                 value = self._read(motor_id, address, size)
                 if address == PRESENT_POSITION and value >= 2**31:
                     value -= 2**32
+                snapshot[name] = value
                 diagnostics.append('{}={}'.format(name, value))
             except Exception as exc:
                 diagnostics.append('{}=unavailable ({})'.format(name, exc))
+        counter_hint = ''
+        present = snapshot.get('present_position')
+        if (snapshot.get('operating_mode') == 3 and snapshot.get('torque_enable') == 0
+                and isinstance(present, int) and present != tick and present % 4096 == tick
+                and all(value != tick and (value-tick) % 4096 == 0 for value in observed)):
+            counter_hint = (
+                '; unarmed Mode 3 retains whole-turn counts. '
+                'Confirm torque is off, reboot this motor to restore its single-turn counter, '
+                'then retry; do not bypass hold readback verification')
         raise RuntimeError(
             'Motor {} did not accept the hold position: requested={}, goal_readbacks={}; {}. '
-            'Torque-on was not attempted by this enable request'
-            .format(motor_id, tick, observed, ', '.join(diagnostics))
+            'Torque-on was not attempted by this enable request{}'
+            .format(motor_id, tick, observed, ', '.join(diagnostics), counter_hint)
         )
 
     def arm(self, acceleration, velocity, *, command_rate_hz, gripper_goal_pwm_limit=None):
         """Enable torque at the measured position, independently of software motion bounds."""
         if self.possibly_enabled:
             raise RuntimeError("Disable the previous arm session first")
-        # Each streamed position step gets one command period in time-based mode.
-        duration_ms = int(1000 / command_rate_hz)
+        # Overlap streamed profiles so the motor does not finish and stop at
+        # every sampled goal. Release still freezes the last bounded target.
+        duration_ms = int(2000 / command_rate_hz)
         time_profile = (duration_ms // 4, duration_ms)
         profiles = []
         limits = []
@@ -249,7 +264,13 @@ class DynamixelBus:
 
     def read_hardware_errors(self):
         """Read error flags in the configured ID order without changing registers."""
-        return tuple(self._read(motor_id, HARDWARE_ERROR) for motor_id in self.ids)
+        self._check('health sync read', self.health_reader.txRxPacket())
+        errors = []
+        for motor_id in self.ids:
+            if not self.health_reader.isAvailable(motor_id, HARDWARE_ERROR, 1):
+                raise RuntimeError(f'Missing hardware error status for motor {motor_id}')
+            errors.append(self.health_reader.getData(motor_id, HARDWARE_ERROR, 1))
+        return tuple(errors)
 
     def read_goal_position(self, index):
         if type(index) is not int or not 0 <= index < len(self.ids):

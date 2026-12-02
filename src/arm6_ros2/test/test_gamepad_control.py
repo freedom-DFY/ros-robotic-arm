@@ -112,15 +112,21 @@ def test_deadzone_unused_axis_and_conflicting_inputs_publish_zero(pad, controls)
     assert list(last_packet(pad).buttons) == [0, 0]
 
 
-def test_held_input_streams_during_motion_without_arrival_service_calls(pad):
+@pytest.mark.parametrize('control,wire_axis', [('left_stick_up', 0), ('right_stick_up', 4),
+                                              ('dpad_up', 3), ('dpad_up', 5), ('dpad_up', 6)])
+def test_held_input_streams_during_motion_without_arrival_service_calls(pad, control, wire_axis):
     connect(pad)
-    joy(pad, lb=1, left_stick_up=1.)
+    if control == 'dpad_up':
+        pad.wrist_axis = wire_axis
+    joy(pad, lb=1, **{control: 1.})
     pad.on_state(String(data='moving'))
     pad.velocity_pub.reset_mock()
     for _ in range(100):
         pad.update()
     assert pad.velocity_pub.publish.call_count == 100
-    assert all(list(c.args[0].axes) == [1.]+[0.]*(INTENT_SIZE-1)
+    expected = [0.]*INTENT_SIZE
+    expected[wire_axis] = 1.
+    assert all(list(c.args[0].axes) == expected
                for c in pad.velocity_pub.publish.call_args_list)
     assert pad.start_client.call_async.call_count == 1
     pad.stop_client.call_async.assert_not_called()

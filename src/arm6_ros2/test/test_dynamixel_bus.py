@@ -24,6 +24,10 @@ def sdk(monkeypatch):
     reader.isAvailable.return_value = True
     positions = {1: 3811, 2: 999, 3: 2040}
     reader.getData.side_effect = lambda motor_id, address, size: positions[motor_id]
+    health_reader = MagicMock()
+    health_reader.addParam.return_value = True
+    health_reader.txRxPacket.return_value = 0
+    health_reader.isAvailable.return_value = True
     writer = MagicMock()
     writer.addParam.return_value = True
     writer.txPacket.return_value = 0
@@ -56,10 +60,12 @@ def sdk(monkeypatch):
     packet.write4ByteTxRx.side_effect = write
     monkeypatch.setattr(bus_module, 'PortHandler', lambda device: port)
     monkeypatch.setattr(bus_module, 'PacketHandler', lambda protocol: packet)
-    monkeypatch.setattr(bus_module, 'GroupSyncRead', lambda *args: reader)
+    health_reader.getData.side_effect = lambda mid, address, size: registers[mid, address]
+    monkeypatch.setattr(bus_module, 'GroupSyncRead',
+                        lambda port, packet, address, size: reader if address == bus_module.PRESENT_POSITION else health_reader)
     monkeypatch.setattr(bus_module, 'GroupSyncWrite', lambda *args: writer)
     monkeypatch.setattr(bus_module, 'sleep', lambda _: None)
-    return SimpleNamespace(port=port, packet=packet, reader=reader, writer=writer,
+    return SimpleNamespace(port=port, packet=packet, reader=reader, health_reader=health_reader, writer=writer,
                            positions=positions, registers=registers, events=events)
 
 
@@ -82,6 +88,28 @@ def test_partial_sync_write_only_addresses_selected_motors(sdk):
     assert [call.args[0] for call in sdk.writer.addParam.call_args_list] == [1, 3]
     sdk.writer.txPacket.assert_called_once()
     sdk.writer.clearParam.assert_called_once()
+
+
+def test_health_check_batches_motors_and_preserves_error_flags(sdk):
+    bus = bus_module.DynamixelBus('/fake/port', 1000000, (1, 2, 3))
+    sdk.registers[3, bus_module.HARDWARE_ERROR] = 0x20
+    assert bus.read_hardware_errors() == (0, 0, 0x20)
+    sdk.health_reader.txRxPacket.assert_called_once()
+    sdk.packet.read1ByteTxRx.assert_not_called()
+    sdk.health_reader.isAvailable.side_effect = lambda mid, *args: mid != 2
+    with pytest.raises(RuntimeError, match='Missing hardware error status for motor 2'):
+        bus.read_hardware_errors()
+    sdk.health_reader.txRxPacket.return_value = -1
+    with pytest.raises(RuntimeError, match='communication error'):
+        bus.read_hardware_errors()
+
+
+def test_time_profiles_overlap_successive_control_periods(sdk):
+    bus = bus_module.DynamixelBus('/fake/port', 1000000, (1, 2, 3))
+    bus.arm(5, 12, command_rate_hz=30.)
+    for mid in bus.ids:
+        assert sdk.registers[mid, bus_module.PROFILE_VELOCITY] == 66
+        assert sdk.registers[mid, bus_module.PROFILE_ACCELERATION] == 16
 
 
 def test_streamed_single_motor_write_requires_ack_but_skips_goal_readback(sdk):
@@ -201,6 +229,30 @@ def test_diagnostic_read_failure_does_not_hide_hold_mismatch(sdk):
     assert 'present_position=unavailable' in str(failure.value)
     assert 'communication error' in str(failure.value)
     assert not bus.possibly_enabled
+    bus.close()
+
+
+@pytest.mark.parametrize('extra_turns', [-1, 1, 2])
+def test_unarmed_whole_turn_goal_mismatch_reports_reset_without_enabling(sdk, extra_turns):
+    raw = sdk.positions[1]+extra_turns*4096
+    sdk.positions[1] = raw
+    sdk.registers[1, bus_module.PRESENT_POSITION] = raw & 0xffffffff
+    sdk.registers[1, bus_module.GOAL_POSITION] = raw & 0xffffffff
+    original = sdk.packet.write4ByteTxRx.side_effect
+
+    def retained_counter(port, motor_id, address, value):
+        if motor_id == 1 and address == bus_module.GOAL_POSITION:
+            sdk.events.append((motor_id, address, value))
+            return 0, 0
+        return original(port, motor_id, address, value)
+
+    sdk.packet.write4ByteTxRx.side_effect = retained_counter
+    bus = bus_module.DynamixelBus('/fake/port', 1000000, (1, 2, 3))
+    with pytest.raises(RuntimeError, match='retains whole-turn counts'):
+        bus.arm(5, 12, command_rate_hz=30.)
+    assert not bus.possibly_enabled
+    assert not any(address == bus_module.TORQUE_ENABLE for _, address, _ in sdk.events)
+    sdk.packet.reboot.assert_not_called()
     bus.close()
 
 

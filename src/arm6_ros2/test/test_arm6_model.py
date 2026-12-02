@@ -18,7 +18,7 @@ REFERENCE_TICKS = [3923, 1061, 2105, 2048, 2300, 2048, 3550]
 def test_encoder_calibration_and_measured_motion_limits():
     assert DEFAULTS['zero_ticks'][:3] == [3819, 989, 2013]
     assert DEFAULTS['joint_directions'][:3] == [1, -1, -1]
-    assert DEFAULTS['position_min_ticks'][:3] == [0, 740, 1043]
+    assert DEFAULTS['position_min_ticks'][:3] == [0, 740, 1039]
     assert DEFAULTS['position_max_ticks'][:3] == [4095, 2700, 3347]
     assert DEFAULTS['motor_ids'][:3] == [1, 2, 3]
     assert DEFAULTS['joint_velocity_limits_rad_s'][:3] == [0.02]*3
@@ -81,6 +81,24 @@ def test_yaml_matches_defaults():
     assert yaml.safe_load(path.read_text())['/**']['ros__parameters'] == DEFAULTS
 
 
+def test_reassembled_a0_mapping_preserves_geometry_and_taught_home():
+    path = Path(__file__).resolve().parents[1]/'config/arm6_calibration.yaml'
+    parameters = load_parameters(path)
+    before = ArmModel({**parameters, 'zero_ticks': [1971, 977, 2035, 1045, 1502, 3610]})
+    after = ArmModel(parameters)
+    assert parameters['zero_ticks'] == [1971, 977, 2035, 3090, 2026, 3610]
+    old_pose = [1971, 977, 2035, 1045, 1502, 3610, 3610]
+    new_pose = [1971, 977, 2035, 3090, 2026, 3610, 3610]
+    old_home = [3449, 1227, 1416, 1117, 1298, 3610, 3610]
+    new_home = parameters['home_ticks']+[3610]
+    assert new_home[:6] == [3449, 1227, 1416, 3162, 1822, 3610]
+    for old, new in ((old_pose, new_pose), (old_home, new_home)):
+        assert np.allclose(before.decode(old), after.decode(new), atol=1e-12)
+        assert np.allclose(before.forward(before.decode(old)[:6]),
+                           after.forward(after.decode(new)[:6]), atol=1e-12)
+        assert after.encode(after.decode(new)) == tuple(new)
+
+
 def test_configuration_sections_and_obsolete_options(tmp_path):
     path = tmp_path/'arm6.yaml'
     path.write_text(yaml.safe_dump({
@@ -108,8 +126,8 @@ def test_encoding_roundtrip_and_reversed_gripper():
         model = ArmModel(parameters)
         reference = REFERENCE_TICKS.copy()
         reference[6] = sum(model.gripper_limits) // 2
-        for raw in ((0, 740, 1043, 399, 0, 0, model.gripper_limits[0]),
-                    (4095, 2700, 3347, 2560, 4095, 4095, model.gripper_limits[1]), reference):
+        for raw in ((0, 740, 1039, 0, 880, 0, model.gripper_limits[0]),
+                    (4095, 2700, 3347, 4095, 3200, 4095, model.gripper_limits[1]), reference):
             assert model.encode(model.decode(raw)) == tuple(raw)
         assert model.encode(np.r_[np.zeros(6), 0])[6] == model.closed
         assert model.encode(np.r_[np.zeros(6), model.width])[6] == model.opened
@@ -129,58 +147,53 @@ def test_encoding_roundtrip_and_reversed_gripper():
 def test_gripper_zero_crossing_is_one_continuous_bounded_arc():
     model = ArmModel()
     raw = REFERENCE_TICKS.copy()
-    raw[6] = 3180
+    raw[6] = 3080
     closed = model.decode(raw)
-    raw[6] = 280
+    raw[6] = 200
     opened = model.decode(raw)
     assert closed[6] == 0
     assert opened[6] == pytest.approx(model.width)
     plan = Plan(model, closed, [opened])
     ticks = np.array([model.encode(plan.sample(t))[6]
                       for t in np.linspace(0, plan.duration, 301)])
-    assert ticks[0] == 3180 and ticks[-1] == 4376
-    assert ticks[-1]-ticks[0] == 1196
+    assert ticks[0] == 3080 and ticks[-1] == 4296
+    assert ticks[-1]-ticks[0] == 1216
     assert np.all(np.diff(ticks) >= 0)
     assert np.any(ticks < 4096) and np.any(ticks >= 4096)
-    for outside in (281, 2000, 3179, 4377, 4376+4096):
+    for outside in (201, 2000, 3079, 4297, 4296+4096):
         raw[6] = outside
         with pytest.raises(ValueError, match='outside calibrated motion limits'):
             model.encode(model.decode(raw))
 
 
-def test_id5_measured_angle_bounds_round_inward():
+def test_reassembled_id4_measured_bounds_and_id11_zero():
     model = ArmModel()
-    for tick in (399, 2560):
+    assert model.zero[5] == DEFAULTS['home_ticks'][5] == 3610
+    for tick in (880, 3200):
         raw = REFERENCE_TICKS.copy()
-        raw[3] = tick
+        raw[4] = tick
         state = model.decode(raw)
-        assert -145 <= math.degrees(state[3]) <= 45
         assert model.encode(state) == tuple(raw)
-    for angle in (-145, 45):
-        state = model.decode(REFERENCE_TICKS)
-        state[3] = math.radians(angle)
-        # The integer lower bound is conservatively inside the measured range.
-        if angle == -145:
-            with pytest.raises(ValueError, match='outside calibrated motion limits'):
-                model.encode(state)
-        else:
-            assert model.encode(state)[3] == 2560
-    for tick in (398, 2561):
+    for tick in (879, 3201):
         raw = REFERENCE_TICKS.copy()
-        raw[3] = tick
+        raw[4] = tick
         with pytest.raises(ValueError, match='outside calibrated motion limits'):
             model.encode(model.decode(raw))
+    raw = REFERENCE_TICKS.copy()
+    raw[5] = 3610
+    assert model.decode(raw)[5] == 0
 
 
 @pytest.mark.parametrize('start_tick,end_tick', [(4095, 0), (0, 4095)])
-def test_id11_traverses_single_turn_interval_without_wrapping(start_tick, end_tick):
+@pytest.mark.parametrize('index', [3, 5])
+def test_id5_and_id11_traverse_single_turn_interval_without_wrapping(start_tick, end_tick, index):
     model = ArmModel()
     start_raw = REFERENCE_TICKS.copy()
     end_raw = REFERENCE_TICKS.copy()
-    start_raw[5], end_raw[5] = start_tick, end_tick
+    start_raw[index], end_raw[index] = start_tick, end_tick
     start, end = model.decode(start_raw), model.decode(end_raw)
     plan = Plan(model, start, [end])
-    ticks = np.array([model.encode(plan.sample(t))[5]
+    ticks = np.array([model.encode(plan.sample(t))[index]
                       for t in np.linspace(0, plan.duration, 201)])
     assert ticks[0] == start_tick and ticks[-1] == end_tick
     assert 2047 <= ticks[100] <= 2048
@@ -188,12 +201,12 @@ def test_id11_traverses_single_turn_interval_without_wrapping(start_tick, end_ti
     assert np.all(np.diff(ticks) * np.sign(end_tick-start_tick) >= 0)
     for outside_tick in (-1, 4096):
         outside = start_raw.copy()
-        outside[5] = outside_tick
+        outside[index] = outside_tick
         with pytest.raises(ValueError, match='outside calibrated motion limits'):
             Plan(model, start, [model.decode(outside)])
     for turns in (-1, 1, 2):
         target = start.copy()
-        target[5] += turns * 2 * math.pi
+        target[index] += turns * 2 * math.pi
         with pytest.raises(ValueError, match='outside calibrated motion limits'):
             Plan(model, start, [target])
 
@@ -202,7 +215,7 @@ def test_id11_traverses_single_turn_interval_without_wrapping(start_tick, end_ti
     {'motor_ids': [1, 2, 3, 4, 5, 6, 6]}, {'expected_model_numbers': [1120]*6+[999]},
     {'dh_a_m': [0]*5}, {'dh_offsets_rad': [0, 0, 0, 0, 0, float('nan')]},
     {'joint_directions': [1, 1, 1, 1, 1, 0]}, {'position_min_ticks': [0]*5+[4096]},
-    {'gripper_open_ticks': 3180}, {'gripper_speed_m_s': float('nan')},
+    {'gripper_open_ticks': 3080}, {'gripper_speed_m_s': float('nan')},
 ])
 def test_invalid_configuration(settings):
     with pytest.raises(ValueError):

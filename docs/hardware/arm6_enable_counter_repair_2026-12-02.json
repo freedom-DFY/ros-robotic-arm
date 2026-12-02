@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-02",
+  "cause": "ID11 unarmed whole-turn count prevents exact single-turn hold verification",
+  "before_torque": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "5": 0,
+    "4": 0,
+    "11": 0,
+    "12": 0
+  },
+  "before_position": 7664,
+  "before_goal": 7664,
+  "preserved_ram_registers": {
+    "76": 1920,
+    "78": 100,
+    "80": 0,
+    "82": 0,
+    "84": 900,
+    "88": 0,
+    "90": 0,
+    "100": 885,
+    "102": 648,
+    "108": 8,
+    "112": 33,
+    "98": 0
+  },
+  "after_position": 3568,
+  "verified_hold_goal_readbacks": [
+    3568,
+    3568,
+    3568
+  ],
+  "after_torque": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "5": 0,
+    "4": 0,
+    "11": 0,
+    "12": 0
+  },
+  "operation": "Rebooted only ID11 while all torque off; restored original PID/profile/output RAM settings; no torque-on command sent"
+}

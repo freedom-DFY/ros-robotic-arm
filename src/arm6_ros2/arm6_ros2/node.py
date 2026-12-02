@@ -292,9 +292,10 @@ class Controller(Node):
                     self.bus.write_positions(goals)
                 self.last_written = goals
             else:
-                # Streaming writes are acknowledged. Measured position on the
-                # next control tick supplies the tracking check.
-                self._write_single_goal(motor, goals[motor], verify=False)
+                # A selected-motor sync write avoids one blocking reply per
+                # streamed sample. Next-cycle feedback enforces tracking bounds.
+                self.bus.write_positions(goals, indices=(motor,))
+                self.last_written = goals
         self.gripper_contact = servo.gripper_contact
         self.state = 'moving' if status == 'moving' else 'holding'
         self._gamepad_feedback(stream, status, servo.message)

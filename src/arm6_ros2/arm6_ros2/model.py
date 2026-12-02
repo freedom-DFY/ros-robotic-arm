@@ -122,7 +122,7 @@ class ArmModel:
         self.closed, self.opened = closed, opened
         if self.gripper_wraps_zero:
             # Lift the low endpoint once, never modulo a commanded position.
-            # Mode 4 then follows 3180..4376 continuously through encoder zero.
+            # Mode 4 then follows closed..opened continuously through encoder zero.
             if closed < opened:
                 self.closed += 4096
             else:

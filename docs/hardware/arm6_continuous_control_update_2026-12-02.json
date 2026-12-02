@@ -1,0 +1,46 @@
+{
+  "scope": "Reload continuous control; preserve existing servo torque and goals",
+  "torque": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "measured_ticks": [
+    277,
+    1313,
+    1434,
+    3354,
+    1665,
+    3566,
+    3517
+  ],
+  "preserved_goal_ticks": [
+    277,
+    1312,
+    1441,
+    3358,
+    1687,
+    3565,
+    3518
+  ],
+  "profile_duration_ms": 66,
+  "profile_acceleration_ms": 16,
+  "state": "holding",
+  "torque_cycles": 0,
+  "position_writes_during_handover": 0,
+  "feedback_verification": {
+    "encoder_count": 97,
+    "median_gap_s": 0.03179949449986452,
+    "max_gap_s": 0.06253815300078713,
+    "state": "holding",
+    "joy_format": [
+      8,
+      11
+    ]
+  },
+  "tests_passed": 213
+}

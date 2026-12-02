@@ -11,9 +11,9 @@
     - 3449
     - 1227
     - 1416
-    - 1117
-    - 1298
-    - 2525
+    - 3162
+    - 1822
+    - 3610
     home_arrival_tolerance_rad: 0.05235987755982989
     calibration_jog_step_ticks: 20
     gamepad_speed_scale: 3.0
@@ -39,9 +39,9 @@
     - 1971
     - 977
     - 2035
-    - 1045
-    - 1502
-    - 2555
+    - 3090
+    - 2026
+    - 3610
     joint_directions:
     - 1
     - 1
@@ -52,16 +52,16 @@
     position_min_ticks:
     - 0
     - 740
-    - 1043
-    - 399
+    - 1039
     - 0
+    - 880
     - 0
     position_max_ticks:
     - 4095
     - 2700
     - 3347
-    - 2560
     - 4095
+    - 3200
     - 4095
     dh_a_m:
     - 0.0
@@ -99,8 +99,8 @@
     - 0.0
     - 0.0
     - 0.0
-    gripper_closed_ticks: 3180
-    gripper_open_ticks: 280
+    gripper_closed_ticks: 3080
+    gripper_open_ticks: 200
     gripper_wraps_zero: true
     gripper_max_width_m: 0.06
     gripper_speed_m_s: 0.01

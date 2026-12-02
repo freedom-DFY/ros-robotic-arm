@@ -1,0 +1,530 @@
+{
+  "device": "/dev/ttyUSB0",
+  "baud_rate": 1000000,
+  "motors": [
+    {
+      "id": 1,
+      "model": 1120,
+      "drive_mode": 4,
+      "operating_mode": 3,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 894,
+      "present_position": 894,
+      "input_voltage": 123,
+      "temperature_c": 25
+    },
+    {
+      "id": 2,
+      "model": 1120,
+      "drive_mode": 4,
+      "operating_mode": 3,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 741,
+      "present_position": 741,
+      "input_voltage": 122,
+      "temperature_c": 27
+    },
+    {
+      "id": 3,
+      "model": 1120,
+      "drive_mode": 4,
+      "operating_mode": 3,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 1040,
+      "present_position": 1040,
+      "input_voltage": 122,
+      "temperature_c": 26
+    },
+    {
+      "id": 5,
+      "model": 1000,
+      "drive_mode": 4,
+      "operating_mode": 3,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 3111,
+      "present_position": 3111,
+      "input_voltage": 122,
+      "temperature_c": 30
+    },
+    {
+      "id": 4,
+      "model": 1000,
+      "drive_mode": 4,
+      "operating_mode": 3,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 1216,
+      "present_position": 1216,
+      "input_voltage": 122,
+      "temperature_c": 29
+    },
+    {
+      "id": 11,
+      "model": 1000,
+      "drive_mode": 4,
+      "operating_mode": 3,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 3590,
+      "present_position": 3590,
+      "input_voltage": 121,
+      "temperature_c": 28
+    },
+    {
+      "id": 12,
+      "model": 1000,
+      "drive_mode": 4,
+      "operating_mode": 4,
+      "homing_offset": 0,
+      "min_position_limit": 0,
+      "max_position_limit": 4095,
+      "torque_enabled": 0,
+      "hardware_error": 0,
+      "goal_position": 3042,
+      "present_position": 3042,
+      "input_voltage": 121,
+      "temperature_c": 30
+    }
+  ],
+  "samples": [
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3043
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3043
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1215,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1215,
+      3590,
+      3042
+    ],
+    [
+      895,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      895,
+      742,
+      1040,
+      3111,
+      1215,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      895,
+      742,
+      1040,
+      3111,
+      1215,
+      3590,
+      3043
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1215,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      895,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1215,
+      3590,
+      3042
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1216,
+      3590,
+      3043
+    ],
+    [
+      894,
+      741,
+      1040,
+      3111,
+      1215,
+      3590,
+      3042
+    ],
+    [
+      895,
+      742,
+      1040,
+      3111,
+      1216,
+      3590,
+      3043
+    ]
+  ],
+  "median_ticks": [
+    894.0,
+    742.0,
+    1040.0,
+    3111.0,
+    1216.0,
+    3590.0,
+    3042.0
+  ],
+  "span_ticks": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1
+  ],
+  "session_date": "2026-12-02",
+  "motor_ids": [
+    1,
+    2,
+    3,
+    5,
+    4,
+    11,
+    12
+  ],
+  "purpose": "后三轴重装后的初次只读检查；尚未用于更新零位、方向、原点或限位",
+  "reference_pose_confirmed": false,
+  "commands_sent": "ping and register reads only; no register writes",
+  "old_wrist_zero_ticks": [
+    1045,
+    1502,
+    2555
+  ],
+  "findings": [
+    "七个电机型号符合配置，硬件故障寄存器均为零，扭矩均为关闭",
+    "J4/ID5 为 3111 tick，超过旧软件上限 2560，重装后限位需重新核对",
+    "J3/ID3 为 1040 tick，低于旧软件下限 1043；不据此自动修改限位",
+    "夹爪 ID12 为 3042 tick，在旧标定短弧之外，需确认是否拆装及当前开口",
+    "当前姿态与旧参考姿态的关系尚未确认，不能将当前读数直接写为 zero_ticks"
+  ],
+  "gripper_reassembled_confirmed_by_user": true,
+  "hold_session": {
+    "motor_ids": [
+      1,
+      2,
+      3,
+      5,
+      4,
+      11,
+      12
+    ],
+    "raw_ticks": [
+      1756,
+      741,
+      1040,
+      2897,
+      1216,
+      3590,
+      3042
+    ],
+    "goal_ticks": [
+      1756,
+      741,
+      1040,
+      2897,
+      1216,
+      3589,
+      3042
+    ],
+    "torque_enabled": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "hardware_errors": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "state": "holding",
+    "scope": "Measured-position hold only; calibration and limits pending",
+    "note": "用户要求使能；按重新采集的当前位置保持，未执行回原点、点动或夹爪开合；限位尚待重新测量。"
+  },
+  "gripper_endpoint_confirmation": {
+    "source": "用户在重装后实测确认",
+    "closed_ticks": 3080,
+    "open_ticks": 200,
+    "wraps_zero": true,
+    "continuous_limits_ticks": [
+      3080,
+      4296
+    ],
+    "travel_ticks": 1216
+  },
+  "wrist_confirmation": {
+    "source": "用户实机确认",
+    "j4": {
+      "motor_id": 5,
+      "mechanical_limits": "无机械限位",
+      "software_limits_ticks": [
+        0,
+        4095
+      ],
+      "wraps_zero": false,
+      "continuous_multiturn": false,
+      "zero_ticks_changed": true,
+      "calibrated_zero_ticks": 3090
+    },
+    "j5": {
+      "motor_id": 4,
+      "software_limits_ticks": [
+        880,
+        3200
+      ],
+      "zero_ticks_changed": true,
+      "calibrated_zero_ticks": 2026
+    },
+    "j6": {
+      "motor_id": 11,
+      "zero_ticks": 3610,
+      "home_ticks": 3610,
+      "confirmed_as_model_zero_and_home": true
+    },
+    "geometry_changed": false,
+    "note": "J4/J5 已按用户还原的 A0 参考姿态稳定读数更新；方向沿用原标定，J6保持用户指定3610。"
+  },
+  "pose_capture_record": "arm6_reassembly_pose_2026-12-02.json",
+  "j3_lower_limit_update": {
+    "motor_id": 3,
+    "previous_min_ticks": 1043,
+    "min_ticks": 1039,
+    "max_ticks": 3347,
+    "source": "用户明确要求",
+    "date": "2026-12-02",
+    "zero_ticks_changed": false
+  }
+}

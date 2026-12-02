@@ -111,14 +111,14 @@ def test_invalid_auto_home_is_rejected_before_torque_on(controller, case):
         node.p['home_confirmed'] = False
     elif case == 'arm_outside':
         raw = list(node.bus.raw)
-        raw[2] = 1041
+        raw[2] = int(node.model.tick_min[2])-2
         node.bus.raw = tuple(raw)
     elif case == 'gripper_outside':
         raw = list(node.bus.raw)
-        raw[6] = 3152
+        raw[6] = node.p['gripper_closed_ticks']-28
         node.bus.raw = tuple(raw)
     else:
-        node.user_origin_ticks = (3372, 992, 1041, 1063, 1250, 2487)
+        node.user_origin_ticks = (3372, 992, int(node.model.tick_min[2])-2, 1063, 1250, 2487)
     assert not enable(node).success
     node.bus.arm.assert_not_called()
     assert not node.enabled and node.active is None
@@ -158,7 +158,7 @@ def test_gripper_does_not_change_arm_and_busy_commands_do_not_replace_it(control
     assert node.active is active
     finish(node)
     assert node.measured[:6] == original[:6]
-    assert node.measured[6] == 4376
+    assert node.measured[6] == DEFAULTS['gripper_open_ticks']+4096
     assert node.close_gripper(None, None).success
     finish(node)
     assert node.measured[:6] == original[:6]
@@ -802,6 +802,34 @@ def test_slow_gripper_keeps_moving_with_bounded_goal_lead(controller, direction)
     assert node.last_written[:6] == start[:6]
 
 
+@pytest.mark.parametrize('wire_axis,motor', [(3, 5), (5, 3), (6, 4), (4, 6)])
+@pytest.mark.parametrize('direction', [-1, 1])
+def test_held_wrist_and_gripper_stream_until_release_without_point_moves(controller, wire_axis, motor, direction):
+    node = controller
+    node.p['gamepad_speed_scale'] = 1.
+    token = begin_stream(node)
+    before = node.last_written
+    node.bus.write_positions = MagicMock(wraps=node.bus.write_positions)
+    intent = [0.]*7
+    intent[wire_axis] = direction
+    halfway = None
+    for i in range(60):
+        stream_tick(node, token, intent)
+        assert node.state == 'moving' and node.gamepad_stream['token'] == token
+        assert node.active is None and node.calibration_jog is None
+        if i == 29:
+            halfway = node.last_written[motor]
+    assert (node.last_written[motor]-halfway)*direction > 10
+    assert all(value == before[i] for i, value in enumerate(node.last_written) if i != motor)
+    assert node.bus.write_positions.call_count > 45
+    assert all(call.kwargs['indices'] == (motor,) for call in node.bus.write_positions.call_args_list)
+    stream_tick(node, token, [0.]*7, deadman=False)
+    held = node.last_written
+    for _ in range(5):
+        stream_tick(node, token, [0.]*7, deadman=False)
+        assert node.last_written == held and node.state == 'holding'
+
+
 def test_stalled_gripper_holds_without_ending_session_and_can_reverse(controller):
     node = controller
     token = begin_stream(node)
@@ -842,7 +870,7 @@ def test_closing_contact_relaxes_to_small_preload_and_latches_until_open(control
             break
     assert node.gripper_contact and node.state == 'holding'
     goal = node.last_written
-    assert 3180 <= goal[6] <= obstruction_tick <= goal[6]+node.p['gripper_contact_preload_ticks']
+    assert node.model.closed <= goal[6] <= obstruction_tick <= goal[6]+node.p['gripper_contact_preload_ticks']
     assert goal[6] >= lowest and goal[:6] == before
     if obstruction_tick > 3184:
         assert goal[6] > lowest

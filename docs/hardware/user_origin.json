@@ -3,9 +3,9 @@
     3449,
     1227,
     1416,
-    1117,
-    1298,
-    2525
+    3162,
+    1822,
+    3610
   ],
   "motor_ids": [
     1,
@@ -17,5 +17,7 @@
   ],
   "reference": "User-taught current physical pose, independent of CAD",
   "captured_at": "2026-11-27T22:56:29+08:00",
-  "scope": "Applied to running controller and saved in Python/YAML defaults"
+  "scope": "Applied to running controller and saved in Python/YAML defaults",
+  "updated_on": "2026-12-02",
+  "update_note": "J4/J5 按重装后的 A0 编码偏移换算，保留原示教姿态；J6 按用户指定保持 3610 tick。未执行回位。"
 }

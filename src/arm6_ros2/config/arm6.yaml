@@ -1,11 +1,11 @@
 # HARDWARE ONLY: J1..6 use IDs 1,2,3,5,4,11, followed by the gripper.
-# Gripper ID12: closed 3180 -> 4095 -> 0 -> open 280; opening width is pending.
+# Gripper ID12: closed 3080 -> 4095 -> 0 -> open 200; opening width is pending.
 # Verify model 1000 on ID5, ID11 and the gripper during the scan.
 # Geometry is converted from the supplied CAD standard DH to Craig modified DH.
 # q=0 is the CAD saved pose; positive rotation follows each servo's local +Z.
 # Legacy zero_ticks/directions/limits require alignment and revalidation for CAD.
-# ID5: -145..45 deg about tick 2048 (+1), stored inward as 399..2560 ticks.
-# ID4/ID11: 0..4095 ticks, bounded single-turn motion without endpoint wrapping.
+# ID4: measured 880..3200 ticks after reassembly.
+# ID5/ID11: 0..4095 ticks, bounded single-turn motion without endpoint wrapping.
 # J5/J6 encoder alignment and gripper physical opening width remain pending.
 # Modified DH: Rx(alpha_prev) Tx(a_prev) Rz(q+offset) Tz(d); metres and radians.
 # Row i stores a[i-1], alpha[i-1], d[i], theta_offset[i]; do not use standard rows.
@@ -22,7 +22,13 @@
     geometry_confirmed: false
     home_on_enable: true
     home_confirmed: true
-    home_ticks: [3449, 1227, 1416, 1117, 1298, 2525]  # User-defined physical origin, independent of CAD.
+    home_ticks:
+    - 3449
+    - 1227
+    - 1416
+    - 3162
+    - 1822
+    - 3610
     home_arrival_tolerance_rad: 0.05235987755982989  # 3 degrees, homing only.
     calibration_jog_step_ticks: 20  # Single selected joint only; about 1.76 degrees.
     gamepad_speed_scale: 3.0  # Gamepad velocity multiplier; manual jogs unchanged.
@@ -48,9 +54,9 @@
     - 3819
     - 989
     - 2013
-    - 2048
-    - 2048
-    - 2048
+    - 4093
+    - 2572
+    - 3610
     joint_directions:
     - 1
     - -1
@@ -61,16 +67,16 @@
     position_min_ticks:
     - 0
     - 740
-    - 1043  # Current holding pose sampled at 1043..1044; user requested new lower bound.
-    - 399
+    - 1039  # User requested J3 lower bound on 2026-12-02.
     - 0
+    - 880
     - 0
     position_max_ticks:
     - 4095
     - 2700
     - 3347
-    - 2560
     - 4095
+    - 3200
     - 4095
     dh_a_m:
     - 0.0
@@ -110,8 +116,8 @@
     - 0.0
     - 0.0
     - 0.0
-    gripper_closed_ticks: 3180
-    gripper_open_ticks: 280
+    gripper_closed_ticks: 3080
+    gripper_open_ticks: 200
     gripper_wraps_zero: true
     gripper_max_width_m: 0.06
     gripper_speed_m_s: 0.01
