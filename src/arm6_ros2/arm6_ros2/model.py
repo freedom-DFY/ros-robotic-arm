@@ -209,6 +209,28 @@ class ArmModel:
                 break
         raise ValueError('No continuous IK solution from this seed within joint limits')
 
+    def inverse_position(self, target, seed):
+        """Bounded local IK for a TCP position, leaving orientation unconstrained."""
+        target = vector(target, 3, 'TCP target position')
+        q = vector(seed, 6, 'IK seed').copy()
+        if np.any(q < self.lower) or np.any(q > self.upper):
+            raise ValueError('IK seed is outside joint limits')
+        for _ in range(250):
+            error = target-self.forward(q)[:3, 3]
+            if np.linalg.norm(error) < 1e-5:
+                return q
+            jac = self.jacobian(q)[:3]
+            step = jac.T @ np.linalg.solve(jac @ jac.T+1e-6*np.eye(3), error)
+            step *= min(1., .1/max(np.max(np.abs(step)), 1e-12))
+            for scale in (1., .5, .25, .1):
+                candidate = np.clip(q+scale*step, self.lower, self.upper)
+                if np.linalg.norm(target-self.forward(candidate)[:3, 3]) < np.linalg.norm(error):
+                    q = candidate
+                    break
+            else:
+                break
+        raise ValueError('No bounded continuous position-only IK solution')
+
     def cartesian_path(self, seed, target):
         """Preflight a TCP line with shortest-path orientation interpolation."""
         q = vector(seed, 6, 'seed').copy()

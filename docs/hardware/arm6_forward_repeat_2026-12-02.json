@@ -1,0 +1,714 @@
+{
+  "events": [
+    {
+      "event": "line_preflight",
+      "waypoints": 100,
+      "seconds": 116.45,
+      "planned_length_mm": 100.0,
+      "sampled_max_line_error_mm": 0.0035,
+      "orientation": "free, as requested"
+    },
+    {
+      "event": "ready_to_repeat",
+      "first_seconds": 61.62,
+      "start_tcp_mm": [
+        155.635,
+        -175.139,
+        188.752
+      ],
+      "target_tcp_mm": [
+        222.06,
+        -249.889,
+        188.752
+      ]
+    },
+    {
+      "event": "reference_plan",
+      "name": "endpoint_100mm",
+      "attempt": 1,
+      "seconds": 61.62,
+      "before_error_mm": 100.0
+    },
+    {
+      "event": "motion_started",
+      "name": "endpoint_100mm_1",
+      "seconds": 61.62
+    },
+    {
+      "event": "progress",
+      "name": "endpoint_100mm_1",
+      "elapsed_seconds": 0,
+      "forward_mm": 0.02,
+      "line_error_mm": 0.3,
+      "state": "holding"
+    },
+    {
+      "event": "progress",
+      "name": "endpoint_100mm_1",
+      "elapsed_seconds": 15,
+      "forward_mm": 8.2,
+      "line_error_mm": 2.41,
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "name": "endpoint_100mm_1",
+      "elapsed_seconds": 30,
+      "forward_mm": 44.75,
+      "line_error_mm": 6.9,
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "name": "endpoint_100mm_1",
+      "elapsed_seconds": 45,
+      "forward_mm": 87.04,
+      "line_error_mm": 2.74,
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "name": "endpoint_100mm_1",
+      "elapsed_seconds": 60,
+      "forward_mm": 100.65,
+      "line_error_mm": 4.86,
+      "state": "moving"
+    },
+    {
+      "event": "motion_residual",
+      "name": "endpoint_100mm_1",
+      "endpoint_error_mm": 5.924,
+      "end_ticks": [
+        3463,
+        1660,
+        1523,
+        3011,
+        2089,
+        3759,
+        4114
+      ]
+    },
+    {
+      "event": "bounded_terminal_correction",
+      "name": "endpoint_100mm",
+      "attempt": 2,
+      "seconds": 2.34,
+      "before_error_mm": 6.192
+    },
+    {
+      "event": "motion_started",
+      "name": "endpoint_100mm_2",
+      "seconds": 2.34
+    },
+    {
+      "event": "progress",
+      "name": "endpoint_100mm_2",
+      "elapsed_seconds": 0,
+      "forward_mm": 100.85,
+      "line_error_mm": 5.4,
+      "state": "stopped"
+    },
+    {
+      "event": "motion_passed",
+      "name": "endpoint_100mm_2",
+      "endpoint_error_mm": 2.306,
+      "max_line_error_mm": 6.263,
+      "end_ticks": [
+        3463,
+        1659,
+        1527,
+        3004,
+        2091,
+        3761,
+        4114
+      ]
+    },
+    {
+      "event": "endpoint_observation_hold",
+      "seconds": 3
+    },
+    {
+      "event": "reference_plan",
+      "name": "return_to_test_start",
+      "attempt": 1,
+      "seconds": 62.39,
+      "before_error_mm": 101.305
+    },
+    {
+      "event": "motion_started",
+      "name": "return_to_test_start_1",
+      "seconds": 62.39
+    },
+    {
+      "event": "progress",
+      "name": "return_to_test_start_1",
+      "elapsed_seconds": 0,
+      "forward_mm": 101.29,
+      "line_error_mm": 2.38,
+      "state": "stopped"
+    },
+    {
+      "event": "progress",
+      "name": "return_to_test_start_1",
+      "elapsed_seconds": 15,
+      "forward_mm": 92.24,
+      "line_error_mm": 18.05,
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "name": "return_to_test_start_1",
+      "elapsed_seconds": 30,
+      "forward_mm": 50.73,
+      "line_error_mm": 31.55,
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "name": "return_to_test_start_1",
+      "elapsed_seconds": 45,
+      "forward_mm": 9.04,
+      "line_error_mm": 27.25,
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "name": "return_to_test_start_1",
+      "elapsed_seconds": 60,
+      "forward_mm": -3.93,
+      "line_error_mm": 24.5,
+      "state": "moving"
+    },
+    {
+      "event": "motion_residual",
+      "name": "return_to_test_start_1",
+      "endpoint_error_mm": 24.21,
+      "end_ticks": [
+        3450,
+        1217,
+        1410,
+        3149,
+        1824,
+        3613,
+        4114
+      ]
+    },
+    {
+      "event": "bounded_terminal_correction",
+      "name": "return_to_test_start",
+      "attempt": 2,
+      "seconds": 9.17,
+      "before_error_mm": 24.21
+    },
+    {
+      "event": "motion_started",
+      "name": "return_to_test_start_2",
+      "seconds": 9.17
+    },
+    {
+      "event": "progress",
+      "name": "return_to_test_start_2",
+      "elapsed_seconds": 0,
+      "forward_mm": -3.93,
+      "line_error_mm": 24.5,
+      "state": "stopped"
+    },
+    {
+      "event": "motion_passed",
+      "name": "return_to_test_start_2",
+      "endpoint_error_mm": 1.129,
+      "max_line_error_mm": 25.237,
+      "end_ticks": [
+        3448,
+        1225,
+        1394,
+        3157,
+        1795,
+        3611,
+        4114
+      ]
+    },
+    {
+      "event": "line_preflight",
+      "waypoints": 101,
+      "seconds": 117.17,
+      "planned_length_mm": 100.324,
+      "sampled_max_line_error_mm": 1.1292,
+      "orientation": "free, as requested"
+    },
+    {
+      "event": "motion_started",
+      "name": "straight_100mm",
+      "seconds": 117.17
+    },
+    {
+      "event": "progress",
+      "name": "straight_100mm",
+      "elapsed_seconds": 0,
+      "forward_mm": -0.32,
+      "line_error_mm": 1.13,
+      "state": "holding"
+    },
+    {
+      "event": "stopped",
+      "reason": "Straight TCP left the line corridor by more than 5 mm"
+    }
+  ],
+  "completed": false,
+  "settings": {
+    "device": "/dev/ttyUSB0",
+    "baud_rate": 1000000,
+    "base_frame": "arm6_calibrated",
+    "calibration_confirmed": true,
+    "geometry_confirmed": true,
+    "home_on_enable": false,
+    "home_confirmed": true,
+    "home_ticks": [
+      3449,
+      1227,
+      1416,
+      3162,
+      1822,
+      3610
+    ],
+    "home_arrival_tolerance_rad": 0.05235987755982989,
+    "calibration_jog_step_ticks": 20,
+    "gamepad_speed_scale": 3.0,
+    "gamepad_cartesian_speed_m_s": 0.01,
+    "gamepad_command_timeout_s": 0.25,
+    "motor_ids": [
+      1,
+      2,
+      3,
+      5,
+      4,
+      11,
+      12
+    ],
+    "expected_model_numbers": [
+      1120,
+      1120,
+      1120,
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "zero_ticks": [
+      1971,
+      977,
+      2035,
+      3090,
+      2026,
+      3610
+    ],
+    "joint_directions": [
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      1
+    ],
+    "position_min_ticks": [
+      0,
+      740,
+      1039,
+      0,
+      880,
+      0
+    ],
+    "position_max_ticks": [
+      4095,
+      2700,
+      3347,
+      4095,
+      3200,
+      4095
+    ],
+    "dh_a_m": [
+      0.0,
+      0.0,
+      0.2489377,
+      7.7e-06,
+      0.0,
+      0.0
+    ],
+    "dh_d_m": [
+      0.0495,
+      0.0,
+      -0.011977,
+      0.2905981,
+      0.0,
+      0.0735
+    ],
+    "dh_alpha_rad": [
+      0.0,
+      1.5707963267948966,
+      0.0,
+      1.5707963267948966,
+      1.5707963267948966,
+      -1.5707963267948966
+    ],
+    "dh_offsets_rad": [
+      0.0,
+      -0.08726646259971647,
+      3.1590459461097367,
+      3.141592653589793,
+      0.0,
+      0.0
+    ],
+    "tcp_xyz_m": [
+      0.00233,
+      -0.01279,
+      0.12
+    ],
+    "tcp_rpy_rad": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gripper_closed_ticks": 3080,
+    "gripper_open_ticks": 200,
+    "gripper_wraps_zero": true,
+    "gripper_max_width_m": 0.06,
+    "gripper_speed_m_s": 0.01,
+    "gripper_goal_pwm_limit": 132,
+    "gripper_contact_preload_ticks": 5,
+    "joint_velocity_limits_rad_s": [
+      0.02,
+      0.02,
+      0.02,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "joint_acceleration_limits_rad_s2": [
+      0.04,
+      0.04,
+      0.04,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "gripper_acceleration_m_s2": 0.02,
+    "profile_acceleration": 5,
+    "profile_velocity": 12,
+    "rate_hz": 30.0,
+    "feedback_timeout_s": 0.25,
+    "max_tracking_error_rad": 0.12,
+    "gripper_tracking_error_m": 0.006,
+    "arrival_tolerance_rad": 0.008,
+    "gripper_arrival_tolerance_m": 0.001,
+    "settle_time_s": 0.2,
+    "arrival_timeout_s": 5.0,
+    "cartesian_resolution_m": 0.001,
+    "cartesian_resolution_rad": 0.05,
+    "max_ik_joint_step_rad": 0.25,
+    "max_trajectory_duration_s": 300.0,
+    "max_waypoints": 2000
+  },
+  "initial_ticks": [
+    3448,
+    1226,
+    1393,
+    3157,
+    1795,
+    3611,
+    4114
+  ],
+  "start_tcp_mm": [
+    155.63451458693328,
+    -175.13895947213328,
+    188.75212356352242
+  ],
+  "target_tcp_mm": [
+    222.0602735635356,
+    -249.8893343500049,
+    188.75212356352242
+  ],
+  "direction": [
+    0.6642575897660229,
+    -0.7475037487787162,
+    0.0
+  ],
+  "commanded_distance_mm": 100.0,
+  "endpoint_test_passed": true,
+  "straight_orientation_constraint": "position only; orientation free, explicitly confirmed by user",
+  "last_state": "moving",
+  "last_ticks": [
+    3448,
+    1242,
+    1394,
+    3157,
+    1795,
+    3611,
+    4114
+  ],
+  "final_feedback": {
+    "motion_status": "stopped",
+    "encoder_ticks": [
+      3448,
+      1245,
+      1394,
+      3157,
+      1795,
+      3611,
+      4114
+    ],
+    "tcp_mm": [
+      158.117,
+      -178.117,
+      182.596
+    ]
+  },
+  "recorded_at": "2026-12-02T21:21:04+08:00",
+  "straight_test_passed": false,
+  "measurement_basis": "Encoder feedback and configured CAD kinematics; not external metrology.",
+  "motions": [
+    {
+      "name": "endpoint_100mm_1",
+      "planned_seconds": 61.61570965741716,
+      "start_ticks": [
+        3448,
+        1226,
+        1393,
+        3157,
+        1796,
+        3611,
+        4114
+      ],
+      "target_tcp_mm": [
+        222.0602735635356,
+        -249.8893343500049,
+        188.75212356352242
+      ],
+      "max_line_error_mm": 7.977433955847749,
+      "max_progress_mm": 101.06421030682677,
+      "last_ticks": [
+        3463,
+        1660,
+        1523,
+        3011,
+        2089,
+        3760,
+        4114
+      ],
+      "last_state": "moving",
+      "completion_basis": "Full reference completed and final residual measured; hold goals retained",
+      "controller_result": {
+        "code": -1,
+        "message": "Action canceled"
+      },
+      "end_ticks": [
+        3463,
+        1660,
+        1523,
+        3011,
+        2089,
+        3759,
+        4114
+      ],
+      "end_tcp_mm": [
+        222.65915342708362,
+        -250.77296824667738,
+        182.92547977463303
+      ],
+      "endpoint_error_mm": 5.92361745869154,
+      "orientation_error_deg": 1.128896442864298,
+      "actual_seconds": 64.06884233500023,
+      "passed": false
+    },
+    {
+      "name": "endpoint_100mm_2",
+      "planned_seconds": 2.3444503428816446,
+      "start_ticks": [
+        3462,
+        1659,
+        1523,
+        3011,
+        2089,
+        3760,
+        4114
+      ],
+      "target_tcp_mm": [
+        222.0602735635356,
+        -249.8893343500049,
+        188.75212356352242
+      ],
+      "max_line_error_mm": 6.263402760975623,
+      "max_progress_mm": 101.4981887181226,
+      "last_ticks": [
+        3463,
+        1659,
+        1527,
+        3004,
+        2091,
+        3761,
+        4114
+      ],
+      "last_state": "moving",
+      "completion_basis": "TCP within 5 mm for 0.5 s after full reference trajectory; joint error within existing home tolerance; hold goals retained",
+      "controller_result": {
+        "code": -1,
+        "message": "Action canceled"
+      },
+      "end_ticks": [
+        3463,
+        1659,
+        1527,
+        3004,
+        2091,
+        3761,
+        4114
+      ],
+      "end_tcp_mm": [
+        223.03496732718577,
+        -250.74109675917566,
+        186.8441425568914
+      ],
+      "endpoint_error_mm": 2.305627605716007,
+      "orientation_error_deg": 0.41641477298361057,
+      "actual_seconds": 3.2909958780001034,
+      "passed": true
+    },
+    {
+      "name": "return_to_test_start_1",
+      "planned_seconds": 62.3946349434818,
+      "start_ticks": [
+        3464,
+        1659,
+        1527,
+        3004,
+        2091,
+        3762,
+        4114
+      ],
+      "target_tcp_mm": [
+        155.63451458693328,
+        -175.13895947213328,
+        188.75212356352242
+      ],
+      "max_line_error_mm": 32.21861931398928,
+      "max_progress_mm": 101.49548946969873,
+      "last_ticks": [
+        3450,
+        1217,
+        1410,
+        3149,
+        1825,
+        3613,
+        4114
+      ],
+      "last_state": "moving",
+      "completion_basis": "Full reference completed and final residual measured; hold goals retained",
+      "controller_result": {
+        "code": -1,
+        "message": "Action canceled"
+      },
+      "end_ticks": [
+        3450,
+        1217,
+        1410,
+        3149,
+        1824,
+        3613,
+        4114
+      ],
+      "end_tcp_mm": [
+        152.5046983634624,
+        -172.66600470976428,
+        212.63157079534534
+      ],
+      "endpoint_error_mm": 24.210312987378753,
+      "orientation_error_deg": 4.842880257653426,
+      "actual_seconds": 64.87960652499896,
+      "passed": false
+    },
+    {
+      "name": "return_to_test_start_2",
+      "planned_seconds": 9.171821332706758,
+      "start_ticks": [
+        3450,
+        1217,
+        1410,
+        3149,
+        1825,
+        3613,
+        4114
+      ],
+      "target_tcp_mm": [
+        155.63451458693328,
+        -175.13895947213328,
+        188.75212356352242
+      ],
+      "max_line_error_mm": 25.237259115542503,
+      "max_progress_mm": 0.0,
+      "last_ticks": [
+        3448,
+        1224,
+        1394,
+        3157,
+        1795,
+        3611,
+        4114
+      ],
+      "last_state": "holding",
+      "controller_result": {
+        "code": 0,
+        "message": "Measured goal settled"
+      },
+      "end_ticks": [
+        3448,
+        1225,
+        1394,
+        3157,
+        1795,
+        3611,
+        4114
+      ],
+      "end_tcp_mm": [
+        155.43073758425086,
+        -174.89450413334157,
+        189.8355846165024
+      ],
+      "endpoint_error_mm": 1.1292348439587117,
+      "orientation_error_deg": 0.17578125000001055,
+      "actual_seconds": 9.835858401998848,
+      "passed": true
+    },
+    {
+      "name": "straight_100mm",
+      "planned_seconds": 117.17255543470492,
+      "start_ticks": [
+        3448,
+        1225,
+        1394,
+        3157,
+        1795,
+        3611,
+        4114
+      ],
+      "target_tcp_mm": [
+        222.0602735635356,
+        -249.8893343500049,
+        188.75212356352242
+      ],
+      "max_line_error_mm": 5.0632186358362805,
+      "max_progress_mm": 3.259816928070571,
+      "last_ticks": [
+        3448,
+        1242,
+        1394,
+        3157,
+        1795,
+        3611,
+        4114
+      ],
+      "last_state": "moving",
+      "passed": false,
+      "failure": "Measured TCP left 5 mm line corridor",
+      "executed_partial": true
+    }
+  ]
+}

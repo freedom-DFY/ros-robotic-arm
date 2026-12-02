@@ -14,20 +14,32 @@ from arm6_ros2.trajectory import Plan
 
 REFERENCE_TICKS = [3923, 1061, 2105, 2048, 2300, 2048, 3550]
 
+# Frozen CAD reference used only by the geometry conversion regression tests.
+CAD_REFERENCE = {
+    'zero_ticks': [3819, 989, 2013, 4093, 2572, 3610],
+    'joint_directions': [1, -1, -1, 1, 1, 1],
+    'dh_offsets_rad': [math.radians(87.4126), math.radians(60.5269),
+                       math.radians(11.5950), -math.pi/2, 0.0, 0.0],
+    'tcp_xyz_m': [0.0, 0.0, 0.0],
+    'tcp_rpy_rad': [0.0, 0.0, 0.0],
+}
+
 
 def test_encoder_calibration_and_measured_motion_limits():
-    assert DEFAULTS['zero_ticks'][:3] == [3819, 989, 2013]
-    assert DEFAULTS['joint_directions'][:3] == [1, -1, -1]
+    assert DEFAULTS['base_frame'] == 'arm6_calibrated'
+    assert DEFAULTS['zero_ticks'] == [1971, 977, 2035, 3090, 2026, 3610]
+    assert DEFAULTS['joint_directions'] == [1, 1, -1, 1, -1, 1]
     assert DEFAULTS['position_min_ticks'][:3] == [0, 740, 1039]
     assert DEFAULTS['position_max_ticks'][:3] == [4095, 2700, 3347]
     assert DEFAULTS['motor_ids'][:3] == [1, 2, 3]
     assert DEFAULTS['joint_velocity_limits_rad_s'][:3] == [0.02]*3
-    assert DEFAULTS['calibration_confirmed'] is False
-    assert DEFAULTS['geometry_confirmed'] is False
+    assert DEFAULTS['calibration_confirmed'] is True
+    assert DEFAULTS['geometry_confirmed'] is True
+    assert DEFAULTS['home_on_enable'] is False
 
 
 def test_cad_saved_pose_matches_assembly_adapter_origin():
-    model = ArmModel()
+    model = ArmModel(CAD_REFERENCE)
     # Independent assembly reference, in mm; allow 1 micrometre for rounded DH rows.
     assert np.allclose(model.forward(np.zeros(6))[:3, 3] * 1000,
                        [9.2073, 469.0624, 154.4533], atol=0.001, rtol=0)
@@ -49,10 +61,27 @@ def test_cad_spherical_wrist_axes_and_adapter_distance():
         assert np.allclose(chain[6][:3, 3]-wrist, 0.0735*chain[6][:3, 2], atol=1e-12)
 
 
+def test_grasp_center_is_in_local_frame_six_without_repeating_wrist_offset():
+    model = ArmModel()
+    grasp_local = np.array([0.002330, -0.012790, 0.120000])
+    assert np.array_equal(model.tcp[:3, 3], grasp_local)
+    assert np.array_equal(model.tcp[:3, :3], np.eye(3))
+    random = np.random.default_rng(120)
+    for joints in random.uniform(model.lower, model.upper, (20, 6)):
+        chain = model.chain(joints)
+        frame6, wrist = chain[6], chain[4][:3, 3]
+        tcp = model.forward(joints)
+        assert np.allclose(tcp[:3, 3], frame6[:3, 3] + frame6[:3, :3] @ grasp_local,
+                           atol=1e-12)
+        assert np.allclose(frame6[:3, :3].T @ (tcp[:3, 3]-wrist),
+                           [0.002330, -0.012790, 0.193500], atol=1e-12)
+        assert np.allclose(tcp[:3, :3], frame6[:3, :3], atol=1e-12)
+
+
 @pytest.mark.parametrize('tool', [{}, {'tcp_xyz_m': [0.01, -0.02, 0.08],
                                      'tcp_rpy_rad': [0.2, -0.1, 0.3]}])
 def test_modified_dh_matches_original_standard_cad_model(tool):
-    model = ArmModel(tool)
+    model = ArmModel({**CAD_REFERENCE, **tool})
     # Frozen original CAD standard-DH rows, independent of the new MDH defaults.
     rows = [
         (0, 0.0495, 90, 87.4126),
@@ -76,8 +105,9 @@ def test_modified_dh_matches_original_standard_cad_model(tool):
         assert np.allclose(model.forward(joints), reference @ model.tcp, atol=1e-12, rtol=0)
 
 
-def test_yaml_matches_defaults():
-    path = Path(__file__).resolve().parents[1]/'config/arm6.yaml'
+@pytest.mark.parametrize('filename', ['arm6.yaml', 'arm6_calibration.yaml'])
+def test_yaml_matches_defaults(filename):
+    path = Path(__file__).resolve().parents[1]/'config'/filename
     assert yaml.safe_load(path.read_text())['/**']['ros__parameters'] == DEFAULTS
 
 

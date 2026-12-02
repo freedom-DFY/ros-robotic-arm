@@ -1,0 +1,496 @@
+{
+  "events": [
+    {
+      "event": "preflight",
+      "first_seconds": 224.66,
+      "second_seconds": 220.39,
+      "origin_ticks": [
+        3449,
+        1227,
+        1416,
+        3162,
+        1822,
+        3610
+      ],
+      "midpoint_ticks": [
+        1918,
+        986,
+        1232,
+        3116,
+        1694,
+        3586
+      ]
+    },
+    {
+      "event": "stage_1_started"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 0,
+      "ticks": [
+        388,
+        745,
+        1047,
+        3070,
+        1568,
+        3562,
+        4115
+      ],
+      "state": "holding"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 20,
+      "ticks": [
+        396,
+        746,
+        1047,
+        3069,
+        1568,
+        3562,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 40,
+      "ticks": [
+        451,
+        753,
+        1049,
+        3070,
+        1568,
+        3562,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 60,
+      "ticks": [
+        573,
+        772,
+        1052,
+        3072,
+        1569,
+        3563,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 80,
+      "ticks": [
+        760,
+        802,
+        1068,
+        3076,
+        1572,
+        3566,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 100,
+      "ticks": [
+        994,
+        838,
+        1098,
+        3084,
+        1590,
+        3570,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 120,
+      "ticks": [
+        1249,
+        878,
+        1125,
+        3090,
+        1611,
+        3574,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 140,
+      "ticks": [
+        1490,
+        916,
+        1158,
+        3098,
+        1633,
+        3577,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 160,
+      "ticks": [
+        1690,
+        948,
+        1181,
+        3104,
+        1649,
+        3580,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 180,
+      "ticks": [
+        1829,
+        970,
+        1197,
+        3108,
+        1663,
+        3583,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 200,
+      "ticks": [
+        1899,
+        981,
+        1207,
+        3110,
+        1665,
+        3584,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "progress",
+      "stage": 1,
+      "elapsed_seconds": 220,
+      "ticks": [
+        1916,
+        984,
+        1207,
+        3111,
+        1665,
+        3584,
+        4115
+      ],
+      "state": "moving"
+    },
+    {
+      "event": "stop",
+      "success": true,
+      "message": "Trajectory canceled; existing hold goals and torque retained"
+    },
+    {
+      "event": "home",
+      "success": true,
+      "message": "Returning to user origin; gripper opening held"
+    },
+    {
+      "event": "stage_2_started",
+      "expected_seconds": 220.68
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 0,
+      "ticks": [
+        1916,
+        984,
+        1207,
+        3111,
+        1665,
+        3584,
+        4114
+      ],
+      "state": "stopped",
+      "max_home_error_deg": 134.736
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 20,
+      "ticks": [
+        1923,
+        983,
+        1197,
+        3110,
+        1664,
+        3584,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 134.121
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 40,
+      "ticks": [
+        1982,
+        992,
+        1197,
+        3110,
+        1664,
+        3584,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 128.936
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 60,
+      "ticks": [
+        2110,
+        1012,
+        1210,
+        3113,
+        1665,
+        3586,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 117.686
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 80,
+      "ticks": [
+        2304,
+        1043,
+        1235,
+        3120,
+        1681,
+        3589,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 100.635
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 100,
+      "ticks": [
+        2547,
+        1081,
+        1267,
+        3128,
+        1703,
+        3593,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 79.277
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 120,
+      "ticks": [
+        2807,
+        1123,
+        1306,
+        3136,
+        1729,
+        3598,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 56.426
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 140,
+      "ticks": [
+        3049,
+        1162,
+        1337,
+        3145,
+        1752,
+        3602,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 35.156
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 160,
+      "ticks": [
+        3246,
+        1194,
+        1364,
+        3151,
+        1773,
+        3606,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 17.842
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 180,
+      "ticks": [
+        3376,
+        1215,
+        1382,
+        3156,
+        1789,
+        3608,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 6.416
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 200,
+      "ticks": [
+        3436,
+        1224,
+        1390,
+        3157,
+        1791,
+        3609,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 2.725
+    },
+    {
+      "event": "progress",
+      "stage": 2,
+      "elapsed_seconds": 220,
+      "ticks": [
+        3447,
+        1226,
+        1392,
+        3157,
+        1799,
+        3609,
+        4115
+      ],
+      "state": "moving",
+      "max_home_error_deg": 2.109
+    },
+    {
+      "event": "completed",
+      "ticks": [
+        3447,
+        1226,
+        1393,
+        3157,
+        1799,
+        3609,
+        4115
+      ],
+      "errors_deg": [
+        0.176,
+        0.088,
+        2.021,
+        0.439,
+        2.021,
+        0.088
+      ]
+    }
+  ],
+  "frame": "arm6_calibrated",
+  "initial_ticks": [
+    388,
+    745,
+    1047,
+    3070,
+    1567,
+    3561,
+    4115
+  ],
+  "origin_ticks": [
+    3449,
+    1227,
+    1416,
+    3162,
+    1822,
+    3610
+  ],
+  "midpoint_ticks": [
+    1918,
+    986,
+    1232,
+    3116,
+    1694,
+    3586
+  ],
+  "completed": true,
+  "last_feedback": {
+    "encoder_ticks": [
+      3447,
+      1226,
+      1393,
+      3157,
+      1799,
+      3609,
+      4115
+    ],
+    "user_origin_ticks": [
+      3449,
+      1227,
+      1416,
+      3162,
+      1822,
+      3610
+    ],
+    "motion_status": "holding"
+  },
+  "recorded_at": "2026-12-02T20:49:03+08:00",
+  "motor_ids": [
+    1,
+    2,
+    3,
+    5,
+    4,
+    11,
+    12
+  ],
+  "home_tolerance_deg": 3.0,
+  "user_confirmed": "Saved origin and the approximately 269 degree J1 return sweep are intended and clear.",
+  "execution": "Two stages through existing ROS trajectory and home interfaces; existing limits and speeds retained.",
+  "gripper": "Opening held; canonical feedback 4115 ticks at completion.",
+  "straight_line_test_minimum_m": 0.1
+}

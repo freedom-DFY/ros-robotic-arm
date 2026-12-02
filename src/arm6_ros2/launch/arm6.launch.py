@@ -24,7 +24,7 @@ def launch_nodes(context):
 def generate_launch_description():
     share = Path(get_package_share_directory('arm6_ros2'))
     return LaunchDescription([
-        DeclareLaunchArgument('config', default_value=str(share/'config/arm6.yaml')),
+        DeclareLaunchArgument('config', default_value=str(share/'config/arm6_calibration.yaml')),
         DeclareLaunchArgument('device', default_value='/dev/ttyUSB0'),
         DeclareLaunchArgument('baud_rate', default_value='1000000'),
         OpaqueFunction(function=launch_nodes),

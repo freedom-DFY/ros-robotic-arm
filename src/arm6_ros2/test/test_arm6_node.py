@@ -58,6 +58,7 @@ def finish(node):
 
 def test_manual_enable_and_joint_name_order(controller):
     node = controller
+    assert node.frame == 'arm6_calibrated'
     assert not node.enabled and node.state == 'read_only'
     assert not node.has_parameter('dry_run')
     held = node.measured
@@ -179,6 +180,10 @@ def test_pose_command_rejects_wrong_frame_bad_quaternion_and_accepts_nearby(cont
     target.pose.position.x, target.pose.position.y, target.pose.position.z = map(float, pose[:3, 3])
     (target.pose.orientation.x, target.pose.orientation.y,
      target.pose.orientation.z, target.pose.orientation.w) = map(float, quaternion_from_matrix(pose[:3, :3]))
+    target.header.frame_id = 'arm6_cad'
+    node.pose_target(target)
+    assert node.active is None
+    target.header.frame_id = 'arm6_calibrated'
     node.pose_target(target)
     assert node.active is not None
     finish(node)
@@ -819,7 +824,8 @@ def test_held_wrist_and_gripper_stream_until_release_without_point_moves(control
         assert node.active is None and node.calibration_jog is None
         if i == 29:
             halfway = node.last_written[motor]
-    assert (node.last_written[motor]-halfway)*direction > 10
+    encoder_direction = direction * (node.model.sign[motor] if motor < 6 else 1)
+    assert (node.last_written[motor]-halfway)*encoder_direction > 10
     assert all(value == before[i] for i, value in enumerate(node.last_written) if i != motor)
     assert node.bus.write_positions.call_count > 45
     assert all(call.kwargs['indices'] == (motor,) for call in node.bus.write_positions.call_args_list)

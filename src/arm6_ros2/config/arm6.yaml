@@ -1,26 +1,16 @@
-# HARDWARE ONLY: J1..6 use IDs 1,2,3,5,4,11, followed by the gripper.
-# Gripper ID12: closed 3080 -> 4095 -> 0 -> open 200; opening width is pending.
-# Verify model 1000 on ID5, ID11 and the gripper during the scan.
-# Geometry is converted from the supplied CAD standard DH to Craig modified DH.
-# q=0 is the CAD saved pose; positive rotation follows each servo's local +Z.
-# Legacy zero_ticks/directions/limits require alignment and revalidation for CAD.
-# ID4: measured 880..3200 ticks after reassembly.
-# ID5/ID11: 0..4095 ticks, bounded single-turn motion without endpoint wrapping.
-# J5/J6 encoder alignment and gripper physical opening width remain pending.
-# Modified DH: Rx(alpha_prev) Tx(a_prev) Rz(q+offset) Tz(d); metres and radians.
-# Row i stores a[i-1], alpha[i-1], d[i], theta_offset[i]; do not use standard rows.
-# Protocol 2.0, Homing Offset 0; J1..6 Mode 3, zero-crossing gripper Mode 4.
-# Torque On by Goal Update must be OFF. Startup does not enable torque.
-# calibration_confirmed gates motion; geometry_confirmed also gates TCP targets.
-# Confirmed encoder home can run separately, without changing CAD zero_ticks.
+# Shared measured A0 configuration; base axes match the F710 controller.
+# Keep arm6.yaml, arm6_calibration.yaml and config.py DEFAULTS equal.
+# Manual enable holds position; no automatic home motion.
+# Frame 6 is the adapter origin; d6 includes 73.5 mm from the wrist center.
+# CAD grasp center in frame 6: +2.33, -12.79, +120.00 mm; no extra 73.5 mm.
 /**:
   ros__parameters:
     device: /dev/ttyUSB0
     baud_rate: 1000000
-    base_frame: arm6_cad
-    calibration_confirmed: false
-    geometry_confirmed: false
-    home_on_enable: true
+    base_frame: arm6_calibrated
+    calibration_confirmed: true
+    geometry_confirmed: true
+    home_on_enable: false
     home_confirmed: true
     home_ticks:
     - 3449
@@ -29,9 +19,9 @@
     - 3162
     - 1822
     - 3610
-    home_arrival_tolerance_rad: 0.05235987755982989  # 3 degrees, homing only.
-    calibration_jog_step_ticks: 20  # Single selected joint only; about 1.76 degrees.
-    gamepad_speed_scale: 3.0  # Gamepad velocity multiplier; manual jogs unchanged.
+    home_arrival_tolerance_rad: 0.05235987755982989
+    calibration_jog_step_ticks: 20
+    gamepad_speed_scale: 3.0
     gamepad_cartesian_speed_m_s: 0.01
     gamepad_command_timeout_s: 0.25
     motor_ids:
@@ -41,7 +31,7 @@
     - 5
     - 4
     - 11
-    - 12  # Gripper; seven distinct IDs required.
+    - 12
     expected_model_numbers:
     - 1120
     - 1120
@@ -51,23 +41,23 @@
     - 1000
     - 1000
     zero_ticks:
-    - 3819
-    - 989
-    - 2013
-    - 4093
-    - 2572
+    - 1971
+    - 977
+    - 2035
+    - 3090
+    - 2026
     - 3610
     joint_directions:
     - 1
-    - -1
+    - 1
     - -1
     - 1
-    - 1
+    - -1
     - 1
     position_min_ticks:
     - 0
     - 740
-    - 1039  # User requested J3 lower bound on 2026-12-02.
+    - 1039
     - 0
     - 880
     - 0
@@ -82,7 +72,7 @@
     - 0.0
     - 0.0
     - 0.2489377
-    - 0.0000077
+    - 7.7e-06
     - 0.0
     - 0.0
     dh_d_m:
@@ -100,18 +90,16 @@
     - 1.5707963267948966
     - -1.5707963267948966
     dh_offsets_rad:
-    - 1.5256376777287952
-    - 1.0563936910253557
-    - 0.20237092676874252
-    - -1.5707963267948966
+    - 0.0
+    - -0.08726646259971647
+    - 3.1590459461097367
+    - 3.141592653589793
     - 0.0
     - 0.0
-    # Frame 6 = gripper adapter CAD origin; d6 already includes the 73.5 mm.
-    # Zero tool transform until the actual grasp-point TCP is measured.
     tcp_xyz_m:
-    - 0.0
-    - 0.0
-    - 0.0
+    - 0.002330
+    - -0.012790
+    - 0.120000
     tcp_rpy_rad:
     - 0.0
     - 0.0
@@ -148,7 +136,7 @@
     gripper_arrival_tolerance_m: 0.001
     settle_time_s: 0.2
     arrival_timeout_s: 5.0
-    cartesian_resolution_m: 0.005
+    cartesian_resolution_m: 0.001
     cartesian_resolution_rad: 0.05
     max_ik_joint_step_rad: 0.25
     max_trajectory_duration_s: 300.0

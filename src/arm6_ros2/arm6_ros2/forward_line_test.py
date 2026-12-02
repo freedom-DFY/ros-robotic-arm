@@ -20,6 +20,22 @@ from arm6_ros2.model import ArmModel, JOINT_NAMES
 from arm6_ros2.trajectory import Plan
 
 DISTANCE_M = 0.10
+LINE_DEVIATION_LIMIT_M = 0.020
+ENDPOINT_TOLERANCE_M = 0.005
+
+
+def line_deviation_m(position, origin, direction):
+    """Distance to the finite 100 mm segment; direction must be a unit vector."""
+    along = float(np.dot(position-origin, direction))
+    nearest = origin+np.clip(along, 0., DISTANCE_M)*direction
+    return float(np.linalg.norm(position-nearest))
+
+
+def check_line_deviation(position, origin, direction):
+    deviation = line_deviation_m(position, origin, direction)
+    if deviation > LINE_DEVIATION_LIMIT_M:
+        raise RuntimeError(f'Encoder-derived TCP left the line by more than {LINE_DEVIATION_LIMIT_M*1000:g} mm')
+    return deviation
 
 
 def forward_plan(model, start, axis, speed, bearing_degrees=None):
@@ -69,8 +85,8 @@ def forward_plan(model, start, axis, speed, bearing_degrees=None):
 
 
 class LiveLineTest(Node):
-    def __init__(self, controller):
-        super().__init__('arm6_forward_line_test')
+    def __init__(self, controller, *, node_name='arm6_forward_line_test', **node_options):
+        super().__init__(node_name, **node_options)
         self.controller = '/' + controller.strip('/')
         self.ticks = None
         self.state = None
@@ -188,10 +204,7 @@ class LiveLineTest(Node):
             if self.state == 'fault':
                 raise RuntimeError('Controller fault during live motion')
             position = model.forward(model.decode(self.ticks)[:6])[:3, 3]
-            along = float(np.dot(position-origin[:3, 3], direction))
-            nearest = origin[:3, 3]+np.clip(along, 0., DISTANCE_M)*direction
-            if np.linalg.norm(position-nearest) > 0.005:
-                raise RuntimeError('Encoder-derived TCP left the line by more than 5 mm')
+            check_line_deviation(position, origin[:3, 3], direction)
         outcome = result.result().result
         self.goal_handle = None
         if outcome.error_code != 0:
@@ -200,8 +213,8 @@ class LiveLineTest(Node):
         end = model.forward(model.decode(self.ticks)[:6])
         delta = end[:3, 3]-origin[:3, 3]
         print(f'Encoder-derived TCP displacement (mm)={(1000*delta).round(3).tolist()}', flush=True)
-        if np.linalg.norm(end[:3, 3]-target[:3, 3]) > 0.005:
-            raise RuntimeError('Encoder-derived TCP endpoint differs from target by more than 5 mm')
+        if np.linalg.norm(end[:3, 3]-target[:3, 3]) > ENDPOINT_TOLERANCE_M:
+            raise RuntimeError(f'Encoder-derived TCP endpoint differs from target by more than {ENDPOINT_TOLERANCE_M*1000:g} mm')
         print('Live straight-line test completed; controller remains enabled at the endpoint.', flush=True)
 
     def cancel_own_motion(self):

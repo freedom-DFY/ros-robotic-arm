@@ -1,4 +1,4 @@
-"""CAD geometry converted to Craig modified DH; encoder alignment is still pending."""
+"""Shared hardware defaults in the measured arm6_calibrated base frame."""
 
 import math
 from pathlib import Path
@@ -8,11 +8,11 @@ import yaml
 DEFAULTS = {
     'device': '/dev/ttyUSB0',
     'baud_rate': 1000000,
-    'base_frame': 'arm6_cad',
-    'calibration_confirmed': False,
-    'geometry_confirmed': False,
-    # User-taught encoder pose, independent of CAD zero_ticks. Gripper is held.
-    'home_on_enable': True,
+    'base_frame': 'arm6_calibrated',
+    'calibration_confirmed': True,
+    'geometry_confirmed': True,
+    # User-taught encoder pose, independent of model zero_ticks. Gripper is held.
+    'home_on_enable': False,
     'home_confirmed': True,
     'home_ticks': [3449, 1227, 1416, 3162, 1822, 3610],
     'home_arrival_tolerance_rad': math.radians(3.0),
@@ -23,25 +23,26 @@ DEFAULTS = {
     # J1..J6 then gripper; the gripper ID is confirmed by the user.
     'motor_ids': [1, 2, 3, 5, 4, 11, 12],
     'expected_model_numbers': [1120, 1120, 1120, 1000, 1000, 1000, 1000],
-    # Legacy encoder values, not yet aligned to the CAD saved pose/local +Z axes.
-    'zero_ticks': [3819, 989, 2013, 4093, 2572, 3610],
-    'joint_directions': [1, -1, -1, 1, 1, 1],
+    # Measured A0 mapping, including the confirmed 2026-12-02 wrist reassembly.
+    'zero_ticks': [1971, 977, 2035, 3090, 2026, 3610],
+    'joint_directions': [1, 1, -1, 1, -1, 1],
     # J1/J2 retain legacy bounds; ID3 lower bound is the measured holding pose.
     # Reassembly 2026-12-02: ID4 is bounded to measured 880..3200 ticks.
     # ID5/ID11: bounded 0..4095; endpoints never wrap into another turn.
     'position_min_ticks': [0, 740, 1039, 0, 880, 0],
     'position_max_ticks': [4095, 2700, 3347, 4095, 3200, 4095],
     # CRAIG MODIFIED DH: Rx(alpha_prev) Tx(a_prev) Rz(q + offset) Tz(d).
-    # CAD assembly frame; q=0 is the saved pose, positive about servo local +Z.
+    # CAD link geometry with measured A0 reference angles in arm6_calibrated.
     # Per row i: a[i-1], alpha[i-1], d[i], theta_offset[i].
     'dh_a_m': [0.0, 0.0, 0.2489377, 0.0000077, 0.0, 0.0],
     'dh_d_m': [0.0495, 0.0, -0.011977, 0.2905981, 0.0, 0.0735],
     'dh_alpha_rad': [0.0, math.pi / 2, 0.0, math.pi / 2, math.pi / 2, -math.pi / 2],
-    'dh_offsets_rad': [math.radians(87.4126), math.radians(60.5269),
-                       math.radians(11.5950), -math.pi / 2, 0.0, 0.0],
+    'dh_offsets_rad': [0.0, math.radians(-5.0), math.radians(181.0),
+                       math.pi, 0.0, 0.0],
     # Frame 6 is the gripper adapter CAD origin; d6 already includes 73.5 mm.
-    # Add the measured grasp-point transform here after tool calibration.
-    'tcp_xyz_m': [0.0, 0.0, 0.0],
+    # User-supplied SolidWorks grasp center, expressed in local frame 6.
+    # Midpoint of the centers of the two flat inner finger gripping surfaces.
+    'tcp_xyz_m': [0.002330, -0.012790, 0.120000],
     'tcp_rpy_rad': [0.0, 0.0, 0.0],
     # Reassembled ID12: 3080 -> 4095 -> 0 -> 200 (1216 ticks), confirmed 2026-12-02.
     # Only this motor uses bounded Extended Position Mode 4; J1..6 stay Mode 3.
@@ -65,7 +66,7 @@ DEFAULTS = {
     'gripper_arrival_tolerance_m': 0.001,
     'settle_time_s': 0.2,
     'arrival_timeout_s': 5.0,
-    'cartesian_resolution_m': 0.005,
+    'cartesian_resolution_m': 0.001,
     'cartesian_resolution_rad': 0.05,
     'max_ik_joint_step_rad': 0.25,
     'max_trajectory_duration_s': 300.0,

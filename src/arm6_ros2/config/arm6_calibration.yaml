@@ -1,3 +1,8 @@
+# Shared measured A0 configuration; base axes match the F710 controller.
+# Keep arm6.yaml, arm6_calibration.yaml and config.py DEFAULTS equal.
+# Manual enable holds position; no automatic home motion.
+# Frame 6 is the adapter origin; d6 includes 73.5 mm from the wrist center.
+# CAD grasp center in frame 6: +2.33, -12.79, +120.00 mm; no extra 73.5 mm.
 /**:
   ros__parameters:
     device: /dev/ttyUSB0
@@ -92,9 +97,9 @@
     - 0.0
     - 0.0
     tcp_xyz_m:
-    - 0.0
-    - 0.0
-    - 0.0
+    - 0.002330
+    - -0.012790
+    - 0.120000
     tcp_rpy_rad:
     - 0.0
     - 0.0

@@ -24,8 +24,10 @@ setup(
     entry_points={'console_scripts': [
         'arm6_node = arm6_ros2.node:main',
         'forward_line_test = arm6_ros2.forward_line_test:main',
+        'forward_comparison_test = arm6_ros2.forward_comparison_test:main',
         'encoder_calibration = arm6_ros2.encoder_calibration:main',
         'desktop_control = arm6_ros2.desktop_control:main',
+        'coordinate_control = arm6_ros2.coordinate_control:main',
         'gamepad_monitor = arm6_ros2.gamepad_monitor:main',
         'gamepad_control = arm6_ros2.gamepad_control:main',
     ]},
