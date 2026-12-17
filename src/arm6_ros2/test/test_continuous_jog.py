@@ -13,7 +13,7 @@ from arm6_ros2.model import ArmModel, RADIANS_PER_TICK
 def setup_servo(ticks=None, load=None):
     p = load_parameters(Path(__file__).resolve().parents[1]/'config/arm6_calibration.yaml')
     model = ArmModel(p)
-    actual = model.decode(ticks or [3449, 1227, 1416, 1117, 1298, 2525, 3548])
+    actual = model.decode(ticks or [3449, 1227, 1416, 96, 1289, 953, 1498])
     load = np.array(load or [0, 12, 18, 0, 8, 0, 0])
     goals = tuple(np.asarray(model.encode(actual))+load)
     return model, ContinuousJog(model, p), actual, goals, load
@@ -32,7 +32,7 @@ def test_held_cartesian_input_moves_every_period_without_arrival_pauses(axis, si
     for tick in range(100):
         target, motor, status = servo.step(intent, actual, goals, 1/30)
         assert status == 'moving' and motor is None
-        assert np.all(np.abs(servo.velocity) <= model.velocity*model.p['gamepad_speed_scale']+1e-9)
+        assert np.all(np.abs(servo.velocity) <= np.array([.12]*3 + [.60]*3 + [.03])+1e-9)
         assert np.all(np.abs(servo.velocity-previous_velocity) <=
                       model.acceleration*model.p['gamepad_speed_scale']**2/30+1e-9)
         previous_velocity = servo.velocity.copy()
@@ -71,8 +71,8 @@ def test_zero_input_stops_immediately_without_rebasing_loaded_goals():
 
 @pytest.mark.parametrize('axis,index,sign', [(3, 5, 1), (3, 5, -1), (4, 6, 1), (4, 6, -1)])
 def test_stream_stops_at_encoder_endpoint_and_allows_reverse(axis, index, sign):
-    ticks = [3449, 1227, 1416, 1117, 1298, 2525, 3548]
-    ticks[index] = (4090 if sign > 0 else 5) if index == 5 else (4290 if sign > 0 else 3086)
+    ticks = [3449, 1227, 1416, 96, 1289, 953, 1498]
+    ticks[index] = (4090 if sign > 0 else 5) if index == 5 else (717 if sign > 0 else 1985)
     model, servo, actual, goals, load = setup_servo(ticks, [0]*7)
     intent = np.zeros(5)
     intent[axis] = sign
@@ -86,7 +86,7 @@ def test_stream_stops_at_encoder_endpoint_and_allows_reverse(axis, index, sign):
             break
     else:
         pytest.fail('Did not stop at the endpoint')
-    endpoint = (4095 if sign > 0 else 0) if index == 5 else (4296 if sign > 0 else 3080)
+    endpoint = (4095 if sign > 0 else 0) if index == 5 else (711 if sign > 0 else 1991)
     assert goals[index] == endpoint
     for _ in range(10):
         assert servo.step(intent, actual, goals, 1/30)[0] is None
@@ -122,7 +122,7 @@ def test_analog_deflection_changes_velocity_without_quantized_step_counts():
 
 
 def test_compensated_joint_limit_is_respected_with_load_offset():
-    ticks = [3449, 1227, 1416, 1117, 1298, 4080, 3548]
+    ticks = [3449, 1227, 1416, 96, 1289, 4080, 1498]
     model, servo, actual, goals, load = setup_servo(ticks, [0, 0, 0, 0, 0, 10, 0])
     for _ in range(50):
         target, _, status = servo.step([0, 0, 0, 1, 0], actual, goals, 1/30)
@@ -146,3 +146,18 @@ def test_extended_cartesian_hold_stops_at_workspace_singularity_instead_of_creep
     for _ in range(10):
         assert servo.step([0, 0, 1, 0, 0], actual, goals, 1/30)[0] is None
     assert '奇异点' in servo.message or '限位' in servo.message
+
+
+@pytest.mark.parametrize('axis,motor,peak', [(5, 3, .60), (6, 4, .60), (3, 5, .60), (4, 6, .03)])
+def test_gamepad_wrist_and_gripper_speed_limits(axis, motor, peak):
+    model, servo, actual, goals, load = setup_servo(
+        [3449, 1227, 1416, 2141, 1813, 2038, 1351], [0]*7)
+    intent = np.zeros(7)
+    intent[axis] = 1.
+    speeds = []
+    for _ in range(40):
+        target, _, _ = servo.step(intent, actual, goals, 1/30)
+        speeds.append(servo.velocity[motor])
+        if target is not None:
+            goals, actual = target, model.decode(target)
+    assert max(speeds) == pytest.approx(peak)

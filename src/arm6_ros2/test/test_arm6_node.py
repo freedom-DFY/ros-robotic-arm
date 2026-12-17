@@ -32,7 +32,7 @@ def controller(monkeypatch):
     rclpy.init(context=context, domain_id=183)
     from arm6_ros2 import dynamixel_bus
     monkeypatch.setattr(dynamixel_bus, 'DynamixelBus',
-                        lambda device, baud, ids, **options: FakeBus([3923, 1061, 2105, 2048, 2300, 2048, 3550]))
+                        lambda device, baud, ids, **options: FakeBus([3923, 1061, 2105, 2048, 2300, 2048, 1351]))
     node = Controller(context=context)
     node.p['home_on_enable'] = False
     node.p['calibration_confirmed'] = True
@@ -116,7 +116,7 @@ def test_invalid_auto_home_is_rejected_before_torque_on(controller, case):
         node.bus.raw = tuple(raw)
     elif case == 'gripper_outside':
         raw = list(node.bus.raw)
-        raw[6] = node.p['gripper_closed_ticks']-28
+        raw[6] = node.p['gripper_closed_ticks']+28
         node.bus.raw = tuple(raw)
     else:
         node.user_origin_ticks = (3372, 992, int(node.model.tick_min[2])-2, 1063, 1250, 2487)
@@ -129,7 +129,7 @@ def test_invalid_auto_home_is_rejected_before_torque_on(controller, case):
 def test_auto_home_rechecks_register_bounds_after_enable(controller):
     node = controller
     node.p['home_on_enable'] = True
-    node.bus.position_limits = ((0, 4095),)*6 + ((3400, 3700),)
+    node.bus.position_limits = ((0, 4095),)*6 + ((1200, 1500),)
     assert not enable(node).success
     assert node.state == 'fault' and node.active is None
     # Failure after torque-on holds measured feedback and never commands home.
@@ -159,7 +159,7 @@ def test_gripper_does_not_change_arm_and_busy_commands_do_not_replace_it(control
     assert node.active is active
     finish(node)
     assert node.measured[:6] == original[:6]
-    assert node.measured[6] == DEFAULTS['gripper_open_ticks']+4096
+    assert node.measured[6] == DEFAULTS['gripper_open_ticks']
     assert node.close_gripper(None, None).success
     finish(node)
     assert node.measured[:6] == original[:6]
@@ -401,7 +401,7 @@ def test_real_motion_gates_calibration_and_geometry(controller):
         node._ready(cartesian=True)
     node.p['geometry_confirmed'] = True
     node._ready(cartesian=True)
-    node.bus.position_limits = ((0, 4095),)*6+((3400, 3700),)
+    node.bus.position_limits = ((0, 4095),)*6+((1200, 1500),)
     with pytest.raises(ValueError, match='register limits'):
         node._ready()
 
@@ -465,6 +465,7 @@ def test_cartesian_jog_stop_freezes_existing_goal(controller):
 
 
 @pytest.mark.parametrize('name,value', [
+    ('gamepad_joint_speed_ratio', 0.), ('gamepad_joint_speed_ratio', 1.1),
     ('gamepad_speed_scale', 5.), ('gamepad_speed_scale', float('nan')),
     ('gamepad_cartesian_speed_m_s', 0.1), ('gamepad_command_timeout_s', 0.),
 ])
@@ -576,8 +577,8 @@ def calibrated_pose(node, ticks):
 
 
 @pytest.mark.parametrize('ticks', [
-    [3449, 1227, 1416, 1117, 1298, 2525, 3548],
-    [3339, 1155, 1305, 1064, 1200, 2486, 3627],
+    [3449, 1227, 1416, 96, 1289, 953, 1498],
+    [3339, 1155, 1305, 43, 1191, 914, 1415],
 ])
 @pytest.mark.parametrize('axis', range(3))
 @pytest.mark.parametrize('positive', [False, True])
@@ -607,7 +608,7 @@ def test_loaded_calibrated_pose_manual_xyz_steps_and_switches_do_not_drift(contr
 
 def test_collapsed_pose_z_down_rejects_with_limit_details_without_changing_hold(controller):
     node = controller
-    calibrated_pose(node, [3608, 744, 1044, 1047, 763, 2591, 4166])
+    calibrated_pose(node, [3608, 744, 1044, 26, 754, 1019, 848])
     goal, writes = node.last_written, list(node.bus.writes)
     result = node.cartesian_jog_request(SetBool.Request(data=False), None, 2)
     assert not result.success
@@ -641,7 +642,7 @@ def begin_stream(node):
 
 def test_continuous_stream_moves_without_active_waypoint_plans(controller):
     node = controller
-    calibrated_pose(node, [3449, 1227, 1416, 1117, 1298, 2525, 3548])
+    calibrated_pose(node, [3449, 1227, 1416, 96, 1289, 953, 1498])
     token = begin_stream(node)
     before = node.model.forward(node.model.decode(node.measured)[:6])
     for _ in range(90):
@@ -671,7 +672,7 @@ def test_stream_release_and_switch_retain_loaded_goals_without_torque_cycle(cont
     for _ in range(10):
         stream_tick(node, token, [0, 0, 0, 0, 1])
         assert node.last_written[:6] == goal[:6]
-    assert node.last_written[6] > goal[6]
+    assert node.last_written[6] < goal[6]
     node.bus.arm.assert_not_called()
     node.bus.disarm.assert_not_called()
 
@@ -803,7 +804,7 @@ def test_slow_gripper_keeps_moving_with_bounded_goal_lead(controller, direction)
         measured = node.bus.raw[6]
         step = max(-2, min(2, node.last_written[6]-measured))
         node.bus.raw = node.bus.raw[:6]+(measured+step,)
-    assert (node.measured[6]-start[6])*direction > 200
+    assert (start[6]-node.measured[6])*direction > 200
     assert node.last_written[:6] == start[:6]
 
 
@@ -824,7 +825,7 @@ def test_held_wrist_and_gripper_stream_until_release_without_point_moves(control
         assert node.active is None and node.calibration_jog is None
         if i == 29:
             halfway = node.last_written[motor]
-    encoder_direction = direction * (node.model.sign[motor] if motor < 6 else 1)
+    encoder_direction = direction * (node.model.sign[motor] if motor < 6 else -1)
     assert (node.last_written[motor]-halfway)*encoder_direction > 10
     assert all(value == before[i] for i, value in enumerate(node.last_written) if i != motor)
     assert node.bus.write_positions.call_count > 45
@@ -856,10 +857,10 @@ def test_stalled_gripper_holds_without_ending_session_and_can_reverse(controller
     assert node.last_written == goal and node.bus.writes == writes
     for _ in range(10):
         stream_tick(node, token, [0, 0, 0, 0, -1])
-    assert node.state == 'moving' and node.last_written[6] < goal[6]
+    assert node.state == 'moving' and node.last_written[6] > goal[6]
 
 
-@pytest.mark.parametrize('obstruction_tick', [3350, 3184])
+@pytest.mark.parametrize('obstruction_tick', [1721, 1887])
 def test_closing_contact_relaxes_to_small_preload_and_latches_until_open(controller, obstruction_tick):
     node = controller
     node.bus.raw = node.bus.raw[:6]+(obstruction_tick,)
@@ -868,18 +869,18 @@ def test_closing_contact_relaxes_to_small_preload_and_latches_until_open(control
     close = [0, 0, 0, 0, -1]
     opened = [0, 0, 0, 0, 1]
     before = node.last_written[:6]
-    lowest = obstruction_tick
+    highest = obstruction_tick
     for _ in range(60):
         stream_tick(node, token, close)
-        lowest = min(lowest, node.last_written[6])
+        highest = max(highest, node.last_written[6])
         if node.gripper_contact:
             break
     assert node.gripper_contact and node.state == 'holding'
     goal = node.last_written
-    assert node.model.closed <= goal[6] <= obstruction_tick <= goal[6]+node.p['gripper_contact_preload_ticks']
-    assert goal[6] >= lowest and goal[:6] == before
-    if obstruction_tick > 3184:
-        assert goal[6] > lowest
+    assert node.model.closed >= goal[6] >= obstruction_tick >= goal[6]-node.p['gripper_contact_preload_ticks']
+    assert goal[6] <= highest and goal[:6] == before
+    if obstruction_tick < 1887:
+        assert goal[6] < highest
     stream_tick(node, token, [0]*5, deadman=False)
     assert node.stop(None, None).success
     response = node.start_gamepad(None, None)
@@ -888,7 +889,7 @@ def test_closing_contact_relaxes_to_small_preload_and_latches_until_open(control
         stream_tick(node, response.message, close)
         assert node.last_written == goal
     stream_tick(node, response.message, opened)
-    assert not node.gripper_contact and node.last_written[6] > goal[6]
+    assert not node.gripper_contact and node.last_written[6] < goal[6]
 
 
 def test_releasing_closing_stick_relaxes_goal_before_contact_timer(controller):
@@ -899,11 +900,11 @@ def test_releasing_closing_stick_relaxes_goal_before_contact_timer(controller):
     for _ in range(6):
         stream_tick(node, token, [0, 0, 0, 0, -1])
     goal = node.last_written
-    assert not node.gripper_contact and start[6]-goal[6] > node.p['gripper_contact_preload_ticks']
+    assert not node.gripper_contact and goal[6]-start[6] > node.p['gripper_contact_preload_ticks']
     stream_tick(node, token, [0]*5, deadman=False)
     after = node.last_written
     assert after[:6] == start[:6]
-    assert after[6] == start[6]-node.p['gripper_contact_preload_ticks']
+    assert after[6] == start[6]+node.p['gripper_contact_preload_ticks']
     stream_tick(node, token, [0]*5, deadman=False)
     assert node.last_written == after
 

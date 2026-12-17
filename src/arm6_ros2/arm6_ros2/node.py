@@ -21,7 +21,7 @@ from sensor_msgs.msg import JointState, Joy
 from std_msgs.msg import Float64, Int32MultiArray, String
 from std_srvs.srv import SetBool, Trigger
 
-from arm6_ros2.config import DEFAULTS
+from arm6_ros2.config import DEFAULTS, JOINT_JOG_SPEED_RAD_S
 from arm6_ros2.jog import ContinuousJog, INTENT_SIZE, intent_key, normalize_intent
 from arm6_ros2.model import ArmModel, JOINT_NAMES, RADIANS_PER_TICK, pose_matrix, quaternion_from_matrix, vector
 from arm6_ros2.trajectory import Plan, trajectory_request
@@ -139,6 +139,7 @@ class Controller(Node):
             raise ValueError('calibration_jog_step_ticks must be an integer from 1 to 20')
         if (not math.isfinite(self.p['gamepad_speed_scale'])
                 or not 1 <= self.p['gamepad_speed_scale'] <= 4
+                or not 0 < self.p['gamepad_joint_speed_ratio'] <= 1
                 or not math.isfinite(self.p['gamepad_cartesian_speed_m_s'])
                 or not 0.001 <= self.p['gamepad_cartesian_speed_m_s'] <= 0.03
                 or not math.isfinite(self.p['gamepad_command_timeout_s'])
@@ -366,7 +367,7 @@ class Controller(Node):
                 if not (self.model.tick_min[index] <= initial <= self.model.tick_max[index]
                         and self.model.tick_min[index] <= target <= self.model.tick_max[index]):
                     raise ValueError('Selected jog would cross the measured motor limits')
-                velocity = min(0.02, self.model.velocity[index])
+                velocity = min(JOINT_JOG_SPEED_RAD_S, self.model.velocity[index])
                 acceleration = min(0.04, self.model.acceleration[index])
                 self._start_manual_axis(index, initial, target, velocity, acceleration)
                 return SetBool.Response(success=True, message=(

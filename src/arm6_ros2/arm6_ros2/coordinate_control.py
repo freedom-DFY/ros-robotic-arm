@@ -19,7 +19,7 @@ from rclpy.parameter_client import AsyncParameterClient
 from rclpy.signals import SignalHandlerOptions
 from std_srvs.srv import Trigger
 
-from arm6_ros2.config import DEFAULTS
+from arm6_ros2.config import DEFAULTS, TCP_SPEED_LIMIT_M_S
 from arm6_ros2.forward_comparison_test import ForwardComparison
 from arm6_ros2.model import ArmModel
 from arm6_ros2.point_sequence import plan_points, point_plan, sampled_workspace
@@ -457,7 +457,7 @@ class CoordinateWindow:
         self.speed.set('100%')
         self.speed.pack(side='left')
         self.speed.bind('<<ComboboxSelected>>', self.changed)
-        ttk.Label(options, text='配置限速内，TCP 最高 5 mm/s', foreground='#596677', font=('', 10)).pack(side='left', padx=10)
+        ttk.Label(options, text=f'配置限速内，TCP 最高 {TCP_SPEED_LIMIT_M_S*1000:g} mm/s', foreground='#596677', font=('', 10)).pack(side='left', padx=10)
         ttk.Label(outer, text='执行：本次起点 → A（到位）→ B（停止并保持）。按关节路径运动，过程可能绕行；夹爪开口保持。',
                   foreground='#596677', font=('', 10)).pack(anchor='w', pady=(5, 7))
 

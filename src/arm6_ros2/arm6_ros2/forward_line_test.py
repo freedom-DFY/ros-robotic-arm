@@ -15,7 +15,7 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Int32MultiArray, String
 from trajectory_msgs.msg import JointTrajectoryPoint
 
-from arm6_ros2.config import DEFAULTS
+from arm6_ros2.config import DEFAULTS, TCP_SPEED_LIMIT_M_S
 from arm6_ros2.model import ArmModel, JOINT_NAMES
 from arm6_ros2.trajectory import Plan
 
@@ -232,10 +232,11 @@ def main(args=None):
     direction.add_argument('--axis', choices=['radial', 'x', 'y', '-x', '-y'], default='radial')
     direction.add_argument('--bearing-deg', type=float,
                            help='Angle from base-to-TCP horizontal forward; positive left, negative right')
-    parser.add_argument('--speed', type=float, default=0.005, help='TCP peak speed in m/s (default 0.005)')
+    parser.add_argument('--speed', type=float, default=TCP_SPEED_LIMIT_M_S,
+                        help='TCP peak speed in m/s (default %(default)s)')
     options = parser.parse_args(args)
-    if not math.isfinite(options.speed) or not 0 < options.speed <= 0.005:
-        parser.error('--speed must be greater than zero and at most 0.005 m/s')
+    if not math.isfinite(options.speed) or not 0 < options.speed <= TCP_SPEED_LIMIT_M_S:
+        parser.error(f'--speed must be greater than zero and at most {TCP_SPEED_LIMIT_M_S:g} m/s')
     if options.bearing_deg is not None and (not math.isfinite(options.bearing_deg)
                                           or not -180 <= options.bearing_deg <= 180):
         parser.error('--bearing-deg must be finite and between -180 and 180 degrees')

@@ -27,7 +27,7 @@ class OfflineComparison(ForwardComparison):
     def __init__(self, fail_on=None):
         self.settings = dict(DEFAULTS)
         self.model = ArmModel(self.settings)
-        self.ticks = (3448, 1226, 1393, 3157, 1796, 3611, 4114)
+        self.ticks = (3448, 1226, 1393, 2136, 1787, 2039, 903)
         self.current = self.model.decode(self.ticks)
         self.initial = self.current.copy()
         self.state = 'holding'

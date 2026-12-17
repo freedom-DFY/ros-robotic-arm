@@ -16,7 +16,7 @@ from arm6_ros2.point_sequence import plan_points, point_mm, sampled_workspace
 
 def route_fixture(keep_orientation=False):
     model = ArmModel()
-    start = model.decode([3448, 1244, 1394, 3157, 1796, 3611, 4114])
+    start = model.decode([3448, 1244, 1394, 2136, 1787, 2039, 903])
     p = model.forward(start[:6])[:3, 3]*1000
     points = [p+[10., 0., 0.], p+[15., -5., 0.]]
     return model, plan_points(model, start, points, keep_orientation=keep_orientation)

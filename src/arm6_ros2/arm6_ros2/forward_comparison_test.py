@@ -15,7 +15,7 @@ from rclpy.parameter_client import AsyncParameterClient
 from rclpy.signals import SignalHandlerOptions
 from trajectory_msgs.msg import JointTrajectoryPoint
 
-from arm6_ros2.config import DEFAULTS
+from arm6_ros2.config import DEFAULTS, TCP_SPEED_LIMIT_M_S
 from arm6_ros2.forward_line_test import (DISTANCE_M, ENDPOINT_TOLERANCE_M,
                                         LINE_DEVIATION_LIMIT_M, LiveLineTest,
                                         check_line_deviation, line_deviation_m)
@@ -83,7 +83,7 @@ class ForwardComparison(LiveLineTest):
         targets = [np.r_[q, start[6]] for q in points]
         automatic = Plan(self.model, start, targets)
         intervals = np.maximum(np.diff(automatic.times)*1.2,
-                               1.875*(distance/len(points))/.005)
+                               1.875*(distance/len(points))/TCP_SPEED_LIMIT_M_S)
         plan = Plan(self.model, start, targets, np.cumsum(intervals).tolist())
         # Check the actual quintic command segments, not just their IK endpoints.
         largest = 0.

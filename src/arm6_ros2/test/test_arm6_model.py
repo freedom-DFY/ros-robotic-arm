@@ -12,7 +12,7 @@ from arm6_ros2.model import (ArmModel, pose_matrix, quaternion_from_matrix,
                             rotation_exp, rotation_vector)
 from arm6_ros2.trajectory import Plan
 
-REFERENCE_TICKS = [3923, 1061, 2105, 2048, 2300, 2048, 3550]
+REFERENCE_TICKS = [3923, 1061, 2105, 2048, 2300, 2048, 1351]
 
 # Frozen CAD reference used only by the geometry conversion regression tests.
 CAD_REFERENCE = {
@@ -27,12 +27,15 @@ CAD_REFERENCE = {
 
 def test_encoder_calibration_and_measured_motion_limits():
     assert DEFAULTS['base_frame'] == 'arm6_calibrated'
-    assert DEFAULTS['zero_ticks'] == [1971, 977, 2035, 3090, 2026, 3610]
+    assert DEFAULTS['zero_ticks'] == [1971, 977, 2035, 2069, 2017, 2038]
     assert DEFAULTS['joint_directions'] == [1, 1, -1, 1, -1, 1]
     assert DEFAULTS['position_min_ticks'][:3] == [0, 740, 1039]
     assert DEFAULTS['position_max_ticks'][:3] == [4095, 2700, 3347]
     assert DEFAULTS['motor_ids'][:3] == [1, 2, 3]
-    assert DEFAULTS['joint_velocity_limits_rad_s'][:3] == [0.02]*3
+    assert DEFAULTS['joint_velocity_limits_rad_s'] == [0.1]*3 + [0.5]*3
+    assert DEFAULTS['gripper_closed_ticks'] == 1991
+    assert DEFAULTS['gripper_open_ticks'] == 711
+    assert DEFAULTS['gripper_wraps_zero'] is False
     assert DEFAULTS['calibration_confirmed'] is True
     assert DEFAULTS['geometry_confirmed'] is True
     assert DEFAULTS['home_on_enable'] is False
@@ -116,12 +119,12 @@ def test_reassembled_a0_mapping_preserves_geometry_and_taught_home():
     parameters = load_parameters(path)
     before = ArmModel({**parameters, 'zero_ticks': [1971, 977, 2035, 1045, 1502, 3610]})
     after = ArmModel(parameters)
-    assert parameters['zero_ticks'] == [1971, 977, 2035, 3090, 2026, 3610]
-    old_pose = [1971, 977, 2035, 1045, 1502, 3610, 3610]
-    new_pose = [1971, 977, 2035, 3090, 2026, 3610, 3610]
-    old_home = [3449, 1227, 1416, 1117, 1298, 3610, 3610]
-    new_home = parameters['home_ticks']+[3610]
-    assert new_home[:6] == [3449, 1227, 1416, 3162, 1822, 3610]
+    assert parameters['zero_ticks'] == [1971, 977, 2035, 2069, 2017, 2038]
+    old_pose = [1971, 977, 2035, 1045, 1502, 3610, 1351]
+    new_pose = [1971, 977, 2035, 2069, 2017, 2038, 1351]
+    old_home = [3449, 1227, 1416, 1117, 1298, 3610, 1351]
+    new_home = parameters['home_ticks']+[1351]
+    assert new_home[:6] == [3449, 1227, 1416, 2141, 1813, 2038]
     for old, new in ((old_pose, new_pose), (old_home, new_home)):
         assert np.allclose(before.decode(old), after.decode(new), atol=1e-12)
         assert np.allclose(before.forward(before.decode(old)[:6]),
@@ -150,7 +153,7 @@ def test_configuration_sections_and_obsolete_options(tmp_path):
 
 
 def test_encoding_roundtrip_and_reversed_gripper():
-    for parameters in ({}, {'gripper_open_ticks': 3180, 'gripper_closed_ticks': 280},
+    for parameters in ({}, {'gripper_wraps_zero': True, 'gripper_open_ticks': 3180, 'gripper_closed_ticks': 280},
                        {'gripper_wraps_zero': False, 'gripper_closed_ticks': 350, 'gripper_open_ticks': 3150},
                        {'gripper_wraps_zero': False, 'gripper_closed_ticks': 3150, 'gripper_open_ticks': 350}):
         model = ArmModel(parameters)
@@ -175,7 +178,7 @@ def test_encoding_roundtrip_and_reversed_gripper():
 
 
 def test_gripper_zero_crossing_is_one_continuous_bounded_arc():
-    model = ArmModel()
+    model = ArmModel({'gripper_closed_ticks': 3080, 'gripper_open_ticks': 200, 'gripper_wraps_zero': True})
     raw = REFERENCE_TICKS.copy()
     raw[6] = 3080
     closed = model.decode(raw)
@@ -198,7 +201,7 @@ def test_gripper_zero_crossing_is_one_continuous_bounded_arc():
 
 def test_reassembled_id4_measured_bounds_and_id11_zero():
     model = ArmModel()
-    assert model.zero[5] == DEFAULTS['home_ticks'][5] == 3610
+    assert model.zero[5] == DEFAULTS['home_ticks'][5] == 2038
     for tick in (880, 3200):
         raw = REFERENCE_TICKS.copy()
         raw[4] = tick
@@ -210,7 +213,7 @@ def test_reassembled_id4_measured_bounds_and_id11_zero():
         with pytest.raises(ValueError, match='outside calibrated motion limits'):
             model.encode(model.decode(raw))
     raw = REFERENCE_TICKS.copy()
-    raw[5] = 3610
+    raw[5] = 2038
     assert model.decode(raw)[5] == 0
 
 
@@ -245,7 +248,7 @@ def test_id5_and_id11_traverse_single_turn_interval_without_wrapping(start_tick,
     {'motor_ids': [1, 2, 3, 4, 5, 6, 6]}, {'expected_model_numbers': [1120]*6+[999]},
     {'dh_a_m': [0]*5}, {'dh_offsets_rad': [0, 0, 0, 0, 0, float('nan')]},
     {'joint_directions': [1, 1, 1, 1, 1, 0]}, {'position_min_ticks': [0]*5+[4096]},
-    {'gripper_open_ticks': 3080}, {'gripper_speed_m_s': float('nan')},
+    {'gripper_open_ticks': 1991}, {'gripper_speed_m_s': float('nan')},
 ])
 def test_invalid_configuration(settings):
     with pytest.raises(ValueError):

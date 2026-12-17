@@ -420,14 +420,14 @@ def test_verified_wrapped_final_goal_reads_back_the_same_hardware_branch(sdk):
 def test_rewired_feedback_and_j4_goal_use_physical_motor_ids(sdk, small_model):
     model = ArmModel({'expected_model_numbers': [1120]*3 + [small_model]*4})
     assert model.ids == (1, 2, 3, 5, 4, 11, 12)
-    sdk.positions.update({1: 3923, 2: 1061, 3: 2105, 4: 2004, 5: 2055, 11: 2111, 12: 3550})
+    sdk.positions.update({1: 3923, 2: 1061, 3: 2105, 4: 2004, 5: 2055, 11: 2111, 12: 1351})
     sdk.packet.ping.side_effect = lambda port, motor_id: (
         1120 if motor_id <= 3 else small_model, 0, 0)
     bus = bus_module.DynamixelBus('/fake/port', 1000000, model.ids)
     try:
         assert bus.models == model.models
         raw = bus.read_positions()
-        assert raw == (3923, 1061, 2105, 2055, 2004, 2111, 3550)
+        assert raw == (3923, 1061, 2105, 2055, 2004, 2111, 1351)
         assert not sdk.events  # Startup and feedback do not write registers.
         bus.write_positions(model.encode(model.decode(raw)))
         before = {call.args[0]: int.from_bytes(bytes(call.args[1]), 'little')

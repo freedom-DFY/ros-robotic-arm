@@ -1,0 +1,23 @@
+{
+  "session_date": "2026-12-17",
+  "source": "/arm6/encoder_ticks",
+  "reference": "用户对齐腕部，采用 60 帧中位数标定 J4–J6。前三轴仅记录当时姿态。",
+  "motor_ids": [1, 2, 3, 5, 4, 11, 12],
+  "controller_state": "holding",
+  "sample_count": 60,
+  "sample_duration_s": 1.964,
+  "measured_ticks": [2657, 1016, 2018, 2069, 2017, 2038, 1622],
+  "sample_min_ticks": [2657, 1015, 2018, 2068, 2017, 2037, 1622],
+  "sample_max_ticks": [2657, 1016, 2019, 2069, 2018, 2038, 1623],
+  "zero_ticks": [1971, 977, 2035, 2069, 2017, 2038],
+  "home_ticks": [3449, 1227, 1416, 2141, 1813, 2038],
+  "gripper": {
+    "sample_count_per_endpoint": 60,
+    "single_turn_open_min_median_max": [711, 711, 711],
+    "single_turn_closed_min_median_max": [1990, 1991, 1991],
+    "wraps_zero": false
+  },
+  "j5_limits_ticks": [880, 3200],
+  "j5_limits_remeasured": false,
+  "home_motion_tested": false
+}

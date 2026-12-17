@@ -18,7 +18,7 @@ from arm6_ros2.model import ArmModel
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
-record = json.loads((OUT/'arm6_reassembly_pose_2026-12-02.json').read_text())
+record = json.loads((OUT/'arm6_reassembly_pose_2026-12-17.json').read_text())
 params = load_parameters(ROOT/'src/arm6_ros2/config/arm6_calibration.yaml')
 model = ArmModel(params)
 ticks = record['measured_ticks']
@@ -35,7 +35,7 @@ plt.rcParams.update({'font.family': font.get_name(), 'axes.unicode_minus': False
 NAVY, TEAL, ORANGE = '#233c5b', '#168c91', '#e89b39'
 fig = plt.figure(figsize=(16, 10), facecolor='#f5f8fc')
 fig.text(.045, .935, '当前模型理解的机械臂姿态', fontsize=25, weight='bold')
-fig.text(.045, .892, '依据 2026-12-02 已保存的稳定编码器快照回算 · arm6_calibrated',
+fig.text(.045, .892, '依据 2026-12-17 已保存的稳定编码器快照回算 · arm6_calibrated',
          fontsize=12, color='#61748c')
 fig.text(.95, .94, '姿态核对图', ha='right', fontsize=12, color=TEAL)
 fig.text(.95, .91, '长度单位：mm', ha='right', fontsize=10, color='#61748c')
@@ -68,7 +68,7 @@ def sphere(ax, center, radius, color):
 
 ax = fig.add_axes([.025, .235, .59, .62], projection='3d', facecolor='#f5f8fc')
 ax.set_proj_type('ortho')
-ax.view_init(elev=19, azim=-66)
+ax.view_init(elev=23, azim=-36)
 for x in np.arange(-50, 351, 50):
     ax.plot([x, x], [-115, 155], [0, 0], color='#dfe7ee', lw=.65)
 for y in np.arange(-100, 151, 50):
@@ -95,16 +95,16 @@ for col, color, label in [(0, '#ca6269', '工具 +X'), (1, '#669759', '工具 +Y
 for vector, label in [(np.array([65, 0, 0]), '+X'),
                        (np.array([0, 65, 0]), '+Y'), (np.array([0, 0, 65]), '+Z')]:
     ax.quiver(0, 0, 0, *vector, color='#8799af', arrow_length_ratio=.15, linewidth=1)
-    ax.text(*vector*1.18, label, fontsize=9, color='#708297')
+    ax.text(*vector*1.45, label, fontsize=9, color='#708297')
 ax.text(*points[2]+np.array([-25, -25, 12]), 'J1 / J2', fontsize=10, ha='right')
-ax.text(*points[3]+np.array([30, -25, -8]), 'J3 肘关节', fontsize=10)
+ax.text(*points[3]+np.array([30, 28, -15]), 'J3 肘关节', fontsize=10)
 ax.text(*points[4]+np.array([-28, -20, 6]), 'J4 / J5 / J6\n共腕心',
         fontsize=10, ha='right', linespacing=1.5)
 ax.text(*points[6]+np.array([-30, -18, 15]), '夹爪转接件中心', fontsize=10, ha='right')
 ax.set_xlim(-65, 365)
-ax.set_ylim(-110, 160)
-ax.set_zlim(-10, 480)
-ax.set_box_aspect((430, 270, 490))
+ax.set_ylim(-90, 320)
+ax.set_zlim(-10, 575)
+ax.set_box_aspect((430, 410, 585))
 ax.set_axis_off()
 fig.text(.065, .83, '01  三维关节骨架', fontsize=13, weight='bold')
 fig.text(.065, .245, '球形关节与连杆粗细仅作示意；轴心坐标与夹爪方向按模型计算。',
@@ -117,18 +117,20 @@ for a, b, color in [(0, 2, '#8799af'), (2, 3, NAVY), (3, 4, TEAL), (4, 6, ORANGE
               solid_capstyle='round', zorder=3)
 for i in (2, 3, 4):
     side.scatter(points[i, 0], points[i, 2], s=95, color='#71869c', zorder=4)
+side.plot([points[6, 0], tcp[0]], [points[6, 2], tcp[2]], ls='--', color=ORANGE)
 side.scatter(*tcp[[0, 2]], s=38, color=ORANGE, zorder=4)
+side.annotate('TCP', xy=tcp[[0, 2]], xytext=(8, 0), textcoords='offset points', color=ORANGE)
 z_end = points[6]+rotation[:, 2]*49
 side.annotate('', xy=z_end[[0, 2]], xytext=points[6, [0, 2]],
               arrowprops={'arrowstyle': '-|>', 'color': TEAL, 'lw': 2})
-side.annotate('大臂近水平', xy=[140, 41], xytext=[27, 110], fontsize=10,
+side.annotate('大臂近水平', xy=(points[2, [0, 2]] + points[3, [0, 2]]) / 2, xytext=[180, 95], fontsize=10,
               arrowprops={'arrowstyle': '-', 'color': '#8799af'})
 side.annotate('小臂向上', xy=points[4, [0, 2]]*.68+points[3, [0, 2]]*.32,
-              xytext=[30, 230], fontsize=10,
+              xytext=[182, 230], fontsize=10,
               arrowprops={'arrowstyle': '-', 'color': '#8799af'})
-side.text(278, 435, '夹爪朝上', color=TEAL, fontsize=10)
+side.text(195, 435, '夹爪朝上', color=TEAL, fontsize=10)
 side.set_xlim(-40, 360)
-side.set_ylim(-10, 470)
+side.set_ylim(-10, 575)
 side.set_aspect('equal', adjustable='box')
 side.set_xlabel('X / mm', fontsize=9)
 side.set_ylabel('Z / mm', fontsize=9)
@@ -143,9 +145,9 @@ upper_angle = np.degrees(np.arctan2(upper[2], np.linalg.norm(upper[:2])))
 fore_angle = np.degrees(np.arctan2(fore[2], np.linalg.norm(fore[:2])))
 fig.text(.655, .39, f'大臂仰角   {upper_angle:+.1f}°     小臂仰角   {fore_angle:.1f}°',
          fontsize=12, weight='bold')
-fig.text(.655, .347, '夹爪转接件中心（基座坐标）', fontsize=11, color='#61748c')
+fig.text(.655, .347, '抓取中心 TCP（基座坐标）', fontsize=11, color='#61748c')
 fig.text(.655, .313, f'X {tcp[0]:.1f}     Y {tcp[1]:.1f}     Z {tcp[2]:.1f} mm', fontsize=14)
-fig.text(.655, .265, '该点为模型末端参考点，尚未添加实际指尖长度。',
+fig.text(.655, .265, '已计入第六帧到夹指抓取中心的 CAD 偏移。',
          fontsize=9, color='#61748c')
 
 fig.text(.045, .198, '03  六轴读数与模型关节角', fontsize=13, weight='bold')
@@ -159,12 +161,12 @@ for i in range(6):
              color='#61748c')
     fig.text(x+.009, .107, f'{ticks[i]} tick', fontsize=16, weight='bold')
     fig.text(x+.009, .079, f'q = {degrees[i]:+.2f}°', fontsize=10, color=TEAL)
-fig.text(.045, .021, 'J6 的 3579 tick 是此次快照；模型零位仍为用户指定的 3610 tick。夹爪电机 ID12 读数为 3610 tick。',
+fig.text(.045, .021, f'J4–J6 已按本次姿态对齐。夹爪 ID12 读数为 {ticks[6]} tick，单圈不跨零。',
          fontsize=9, color='#61748c')
 
-output = OUT/'arm6_current_pose_2026-12-02.png'
+output = OUT/'arm6_current_pose_2026-12-17.png'
 fig.savefig(output, dpi=180, facecolor=fig.get_facecolor())
 plt.close(fig)
 print(output)
 print(f'Upper arm inclination: {upper_angle:.3f} degrees; forearm: {fore_angle:.3f} degrees')
-print(f'Adapter center [mm]: {tcp.tolist()}')
+print(f'Grasp center TCP [mm]: {tcp.tolist()}')

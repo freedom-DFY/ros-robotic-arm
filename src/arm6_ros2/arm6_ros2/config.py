@@ -5,6 +5,10 @@ from pathlib import Path
 
 import yaml
 
+# Shared client limits. These do not set gripper speed or endpoint tolerance.
+TCP_SPEED_LIMIT_M_S = 0.025
+JOINT_JOG_SPEED_RAD_S = 0.04
+
 DEFAULTS = {
     'device': '/dev/ttyUSB0',
     'baud_rate': 1000000,
@@ -14,17 +18,18 @@ DEFAULTS = {
     # User-taught encoder pose, independent of model zero_ticks. Gripper is held.
     'home_on_enable': False,
     'home_confirmed': True,
-    'home_ticks': [3449, 1227, 1416, 3162, 1822, 3610],
+    'home_ticks': [3449, 1227, 1416, 2141, 1813, 2038],
     'home_arrival_tolerance_rad': math.radians(3.0),
     'calibration_jog_step_ticks': 20,
     'gamepad_speed_scale': 3.0,
-    'gamepad_cartesian_speed_m_s': 0.01,
+    'gamepad_joint_speed_ratio': 0.4,
+    'gamepad_cartesian_speed_m_s': 0.02,
     'gamepad_command_timeout_s': 0.25,
     # J1..J6 then gripper; the gripper ID is confirmed by the user.
     'motor_ids': [1, 2, 3, 5, 4, 11, 12],
     'expected_model_numbers': [1120, 1120, 1120, 1000, 1000, 1000, 1000],
-    # Measured A0 mapping, including the confirmed 2026-12-02 wrist reassembly.
-    'zero_ticks': [1971, 977, 2035, 3090, 2026, 3610],
+    # Measured A0 mapping, including the confirmed 2026-12-17 wrist reassembly.
+    'zero_ticks': [1971, 977, 2035, 2069, 2017, 2038],
     'joint_directions': [1, 1, -1, 1, -1, 1],
     # J1/J2 retain legacy bounds; ID3 lower bound is the measured holding pose.
     # Reassembly 2026-12-02: ID4 is bounded to measured 880..3200 ticks.
@@ -44,16 +49,15 @@ DEFAULTS = {
     # Midpoint of the centers of the two flat inner finger gripping surfaces.
     'tcp_xyz_m': [0.002330, -0.012790, 0.120000],
     'tcp_rpy_rad': [0.0, 0.0, 0.0],
-    # Reassembled ID12: 3080 -> 4095 -> 0 -> 200 (1216 ticks), confirmed 2026-12-02.
-    # Only this motor uses bounded Extended Position Mode 4; J1..6 stay Mode 3.
-    'gripper_closed_ticks': 3080,
-    'gripper_open_ticks': 200,
-    'gripper_wraps_zero': True,
+    # ID12 measured 2026-12-17: opens from 1991 to 711 in single-turn Mode 3.
+    'gripper_closed_ticks': 1991,
+    'gripper_open_ticks': 711,
+    'gripper_wraps_zero': False,
     'gripper_max_width_m': 0.06,
     'gripper_speed_m_s': 0.01,
     'gripper_goal_pwm_limit': 132,  # About 15% duty, not a calibrated grip force.
     'gripper_contact_preload_ticks': 5,
-    'joint_velocity_limits_rad_s': [0.02, 0.02, 0.02, 0.10, 0.10, 0.10],
+    'joint_velocity_limits_rad_s': [0.10, 0.10, 0.10, 0.50, 0.50, 0.50],
     'joint_acceleration_limits_rad_s2': [0.04, 0.04, 0.04, 0.20, 0.20, 0.20],
     'gripper_acceleration_m_s2': 0.02,
     'profile_acceleration': 5,

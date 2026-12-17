@@ -127,6 +127,8 @@ class ContinuousJog:
             raise ValueError('Servo period is stale or invalid')
         scale = self.p['gamepad_speed_scale']
         vmax = self.model.velocity*scale
+        # Adjust only the six arm velocity limits. Keep jaw speed and acceleration independent.
+        vmax[:6] *= self.p['gamepad_joint_speed_ratio']
         amax = self.model.acceleration*scale**2
         desired = np.zeros(7)
         axis, positive = key

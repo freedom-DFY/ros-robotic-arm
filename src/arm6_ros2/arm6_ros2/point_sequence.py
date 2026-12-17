@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from arm6_ros2.config import TCP_SPEED_LIMIT_M_S
 from arm6_ros2.model import vector
 from arm6_ros2.trajectory import Plan
 
@@ -18,7 +19,7 @@ def point_mm(values, label):
 
 
 def point_plan(model, start, target, speed_scale=1.):
-    """One joint segment, within joint limits and a sampled TCP speed of 5 mm/s."""
+    """One joint segment, within joint limits and the sampled TCP speed limit."""
     if not math.isfinite(speed_scale) or not .1 <= speed_scale <= 1.:
         raise ValueError('速度比例必须在 10% 至 100% 之间')
     start = vector(start, 7, 'start')
@@ -27,7 +28,7 @@ def point_plan(model, start, target, speed_scale=1.):
     times = np.linspace(0., automatic.duration, 1001)
     xyz = np.array([model.forward(automatic.sample(t)[:6])[:3, 3] for t in times])
     peak = float(np.linalg.norm(np.diff(xyz, axis=0), axis=1).max()/(times[1]-times[0]))
-    duration = max(automatic.duration*1.001, automatic.duration*peak/.005*1.01)/speed_scale
+    duration = max(automatic.duration*1.001, automatic.duration*peak/TCP_SPEED_LIMIT_M_S*1.01)/speed_scale
     return Plan(model, start, [target], [duration])
 
 

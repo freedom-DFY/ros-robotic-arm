@@ -3,9 +3,9 @@
     3449,
     1227,
     1416,
-    3162,
-    1822,
-    3610
+    2141,
+    1813,
+    2038
   ],
   "motor_ids": [
     1,
@@ -18,6 +18,6 @@
   "reference": "User-taught current physical pose, independent of CAD",
   "captured_at": "2026-11-27T22:56:29+08:00",
   "scope": "Applied to running controller and saved in Python/YAML defaults",
-  "updated_on": "2026-12-02",
-  "update_note": "J4/J5 按重装后的 A0 编码偏移换算，保留原示教姿态；J6 按用户指定保持 3610 tick。未执行回位。"
+  "updated_on": "2026-12-17",
+  "update_note": "腕部对齐后，60 帧实测中位数为 J4/J5/J6 = 2069/2017/2038。按零位变化 −1021/−9/−1572 tick 换算原示教姿态，前三轴不变。未执行回位。"
 }

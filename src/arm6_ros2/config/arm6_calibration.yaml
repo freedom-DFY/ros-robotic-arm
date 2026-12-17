@@ -16,13 +16,14 @@
     - 3449
     - 1227
     - 1416
-    - 3162
-    - 1822
-    - 3610
+    - 2141
+    - 1813
+    - 2038
     home_arrival_tolerance_rad: 0.05235987755982989
     calibration_jog_step_ticks: 20
     gamepad_speed_scale: 3.0
-    gamepad_cartesian_speed_m_s: 0.01
+    gamepad_joint_speed_ratio: 0.4
+    gamepad_cartesian_speed_m_s: 0.02
     gamepad_command_timeout_s: 0.25
     motor_ids:
     - 1
@@ -44,9 +45,9 @@
     - 1971
     - 977
     - 2035
-    - 3090
-    - 2026
-    - 3610
+    - 2069
+    - 2017
+    - 2038
     joint_directions:
     - 1
     - 1
@@ -104,20 +105,20 @@
     - 0.0
     - 0.0
     - 0.0
-    gripper_closed_ticks: 3080
-    gripper_open_ticks: 200
-    gripper_wraps_zero: true
+    gripper_closed_ticks: 1991
+    gripper_open_ticks: 711
+    gripper_wraps_zero: false
     gripper_max_width_m: 0.06
     gripper_speed_m_s: 0.01
     gripper_goal_pwm_limit: 132
     gripper_contact_preload_ticks: 5
     joint_velocity_limits_rad_s:
-    - 0.02
-    - 0.02
-    - 0.02
     - 0.1
     - 0.1
     - 0.1
+    - 0.5
+    - 0.5
+    - 0.5
     joint_acceleration_limits_rad_s2:
     - 0.04
     - 0.04

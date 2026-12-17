@@ -19,6 +19,8 @@ from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Int32MultiArray, String
 from std_srvs.srv import SetBool, Trigger
 
+from arm6_ros2.config import JOINT_JOG_SPEED_RAD_S
+
 
 class CalibrationPanel:
     def __init__(self, node, output, reference_image):
@@ -79,7 +81,7 @@ class CalibrationPanel:
             ttk.Radiobutton(box, text='+1 同向', variable=sign, value=1).pack(anchor='w')
             ttk.Radiobutton(box, text='−1 反向', variable=sign, value=-1).pack(anchor='w')
         ttk.Label(controls, text=(f'每步 {self.step} tick ≈ {self.step*360/4096:.2f}°；'
-                                 '速度不超过 0.02 rad/s。\n'
+                                 f'速度不超过 {JOINT_JOG_SPEED_RAD_S:g} rad/s。\n'
                                  '正方向判断：tick 增大时，若沿 CAD 本轴 +Z 的\n'
                                  '右手旋转方向运动，选 +1；反之选 −1。\n'
                                  '必须观察实物，不能直接沿用旧符号。'),
