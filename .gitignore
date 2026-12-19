@@ -42,3 +42,6 @@ __pycache__/
 !.env.example
 *.pem
 *.key
+
+# Local RGB-D observations and laboratory measurements.
+/camera_runs/

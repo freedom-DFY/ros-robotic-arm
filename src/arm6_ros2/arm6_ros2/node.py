@@ -102,6 +102,8 @@ class Controller(Node):
         self.create_service(Trigger, '~/stop', self.stop)
         self.create_service(Trigger, '~/gripper/open', self.open_gripper)
         self.create_service(Trigger, '~/gripper/close', self.close_gripper)
+        self.create_service(Trigger, '~/gripper/grasp', self.start_grasp)
+        self.grasp_pub = self.create_publisher(String, '~/gripper/grasp_status', 10)
         self.action_server = ActionServer(
             self, FollowJointTrajectory, '~/follow_joint_trajectory', self.execute,
             goal_callback=self.goal, cancel_callback=self.cancel,
@@ -434,6 +436,64 @@ class Controller(Node):
         result = self.manual_gripper_request(None, None, request.data, step_only=True)
         return SetBool.Response(success=result.success, message=result.message)
 
+    def start_grasp(self, _request, _response):
+        """Start one encoder-limited close. Acceptance does not confirm a grasp."""
+        with self.lock:
+            try:
+                self._ready()
+                if self.state not in ('holding', 'stopped') or self.gripper_contact:
+                    raise ValueError('Require a stationary arm and an unobstructed gripper')
+                initial = self.last_written[6]
+                if abs(initial-self.measured[6]) > 5 or abs(initial-self.model.closed) <= 2:
+                    raise ValueError('Open the gripper and wait for it to settle')
+                # Keep the 2-tick cycle bound attainable at the configured rate.
+                speed = min(.10, 2*self.p['rate_hz']*RADIANS_PER_TICK)
+                self._start_manual_axis(6, initial, self.model.closed, speed, .10)
+                self.calibration_jog.update(grasp=True, progress=self.measured[6], stalled=None)
+                self.state = 'moving'
+                self.grasp_pub.publish(String(data='closing'))
+                return Trigger.Response(success=True, message='Closing; observe gripper/grasp_status')
+            except ValueError as exc:
+                return Trigger.Response(success=False, message=str(exc))
+
+    def _step_grasp(self, now, requested):
+        """Cap the goal lead each cycle. A stalled encoder can also mean a jam."""
+        jog = self.calibration_jog
+        actual = self.measured[6]
+        direction = 1 if self.model.closed > self.model.opened else -1
+        preload = self.p['gripper_contact_preload_ticks']
+        lead = direction*(jog['last']-actual)
+        remaining = direction*(self.model.closed-actual)
+        limit = max(2, preload)
+        if direction*(actual-jog['progress']) >= 2 or lead < min(limit, remaining):
+            jog.update(progress=actual, stalled=None)
+        elif jog['stalled'] is None:
+            jog['stalled'] = now
+
+        outcome = None
+        if remaining <= 1:
+            outcome = 'closed_without_contact'
+        elif now-jog['started'] > jog['duration'] + self.p['arrival_timeout_s']:
+            outcome = 'timeout'
+        elif jog['stalled'] is not None and now-jog['stalled'] >= .25:
+            outcome = 'obstructed'
+        if outcome:
+            self.gripper_contact = outcome == 'obstructed'
+            keep = preload if self.gripper_contact else 0
+            if lead > keep:
+                self._write_single_goal(6, actual+direction*keep)
+            self.calibration_jog = None
+            self.state = 'holding'
+            self.grasp_pub.publish(String(data=outcome))
+            return
+
+        # Never accumulate missed motion into a jump after a slow sample.
+        step = min(2, direction*(requested-jog['last']), limit-lead)
+        if step:
+            target = jog['last']+direction*step
+            self._write_single_goal(6, target)
+            jog['last'] = target
+
     def manual_gripper_request(self, _request, _response, opened, step_only=False):
         with self.lock:
             proposed = None
@@ -481,6 +541,9 @@ class Controller(Node):
         fraction = min(1.0, max(0.0, elapsed/jog['duration']))
         smooth = fraction**3*(10+fraction*(-15+fraction*6))
         tick = round(jog['initial']+smooth*(jog['target']-jog['initial']))
+        if jog.get('grasp'):
+            self._step_grasp(now, tick)
+            return
         if tick != jog['last']:
             self._write_single_goal(index, tick)
             jog['last'] = tick
@@ -560,7 +623,8 @@ class Controller(Node):
         current = self._ready()
         target = current.copy()
         target[6] = width
-        self._start(Plan(self.model, current, [target]))
+        plan = Plan(self.model, current, [target])
+        self._start(plan, hold_offset=self._arm_hold_offset(plan, self.p['max_tracking_error_rad']))
         self.gripper_contact = False
 
     def gripper_target(self, msg):
@@ -690,6 +754,8 @@ class Controller(Node):
             self.last_feedback = time.monotonic()
         if self.state != 'fault':
             self.state = 'stopped' if self.enabled else 'disabled'
+        if jog and jog.get('grasp'):
+            self.grasp_pub.publish(String(data='interrupted'))
 
     def stop(self, _request, _response):
         with self.lock:
@@ -818,6 +884,10 @@ class Controller(Node):
         command = plan.sample(elapsed)
         reference = self.model.encode(command)
         ticks = tuple(tick+offset for tick, offset in zip(reference, active['hold_offset']))
+        if self.gripper_contact:
+            # A six-axis trajectory starts at the measured gap. Retain the same
+            # absolute gripper hold goal, without adding preload on each move.
+            ticks = ticks[:6] + (self.last_written[6],)
         if ticks != self.last_written:
             self.bus.write_positions(ticks)
             self.last_written = ticks

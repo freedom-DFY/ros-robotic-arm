@@ -414,8 +414,24 @@ ros2 service call /arm6/gripper/close std_srvs/srv/Trigger '{}'
 ros2 topic pub --once /arm6/gripper_target std_msgs/msg/Float64 '{data: 0.03}'
 ```
 
-夹爪运动保持手臂六轴目标不变。上述位置命令共用夹爪 PWM 上限。按反馈判断闭合受阻并回退预紧的逻辑用于手柄连续控制。
+夹爪运动保持手臂六轴目标不变。上述位置命令共用夹爪 PWM 上限。原有 `close` 仍以全闭端点为目标。
 服务返回 `Accepted` 只代表请求接收，完成情况以实测反馈及状态为准。
+
+### 独立夹取接口
+
+控制器提供 `/arm6/gripper/grasp`（`std_srvs/srv/Trigger`）。它依靠编码器反馈闭合，不依赖手柄或输入模拟。请求前先订阅 `/arm6/gripper/grasp_status`（`std_msgs/msg/String`），同时监看 `/arm6/motion_status` 和 `/arm6/encoder_ticks`。只有已使能、静止且无其他任务的机械臂才能接受请求。要中止可使用电脑面板的「停止并保持」。
+
+| 事件 | 含义 |
+|---|---|
+| `closing` | 已开始闭合，单周期最多增加 2 tick 的闭合目标 |
+| `obstructed` | 目标领先且反馈持续约 0.25 秒没有足够进展，停止推进，最多保留配置的预紧刻度 |
+| `closed_without_contact` | 已接近全闭端点，未检测到受阻 |
+| `timeout` | 本轮超时，停止推进 |
+| `interrupted` | 停止保持流程打断了闭合 |
+
+默认闭合目标相对实测刻度的领先量限制为 5 tick。配置 `gripper_contact_preload_ticks` 小于 2 时，检测过程中允许领先 2 tick，受阻后回退到配置值。后续六轴轨迹保持受阻时的夹爪目标，避免按每次读数重新加压。受阻后先张开再重新夹取。
+
+编码器不能区分接触、卡滞和摩擦，受阻信号不能单独证明夹持可靠。断扭矩、控制器离线、故障或缺失结果时不得据此启动抬升。首次实机验证先在夹爪空载并有足够空间时测试。重启控制器会断扭矩，必须先让机械臂有稳定支撑。
 
 ## 5. 关节轨迹 action
 

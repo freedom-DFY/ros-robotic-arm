@@ -990,3 +990,89 @@ def test_startup_model_mismatch_closes_bus_without_enabling(monkeypatch):
         bus.close.assert_called_once()
     finally:
         context.shutdown()
+
+
+def run_grasp(node, obstruction=None):
+    """Simulate a mechanical stop at one encoder reading, without ROS input devices."""
+    node.grasp_pub = MagicMock()
+    assert node.start_grasp(None, None).success
+    assert not node.start_grasp(None, None).success
+    start = node.calibration_jog['started']
+    original = node.measured[:6]
+    limit = max(2, node.p['gripper_contact_preload_ticks'])
+    for i in range(1, 1800):
+        node.measured = node.bus.raw
+        node._step_calibration_jog(start+i/30)
+        assert node.last_written[:6] == original
+        assert node.last_written[6] - node.measured[6] <= limit
+        if obstruction is not None:
+            node.bus.raw = (*original, min(node.bus.raw[6], obstruction))
+        if node.calibration_jog is None:
+            break
+    assert node.state == 'holding'
+    return node.grasp_pub.publish.call_args.args[0].data
+
+
+@pytest.mark.parametrize('preload', [0, 5])
+def test_grasp_stops_at_obstruction_and_preserves_hold(controller, preload):
+    node = controller
+    assert not node.start_grasp(None, None).success
+    assert enable(node).success
+    node.p['gripper_contact_preload_ticks'] = preload
+    assert run_grasp(node, 1574) == 'obstructed'
+    assert node.gripper_contact and node.last_written[6] == 1574+preload
+    assert not node.start_grasp(None, None).success
+    node.bus.load_error[6] = preload
+    node.tick()
+    target = node.model.decode(node.measured)[:6]
+    target[0] -= .01
+    node.joint_target(JointState(position=target.tolist()))
+    finish(node)
+    assert node.last_written[6] == 1574+preload
+    assert node.measured[6] == 1574
+    assert node.manual_gripper_request(None, None, True).success
+    assert not node.gripper_contact
+
+
+def test_grasp_empty_does_not_report_obstruction(controller):
+    node = controller
+    assert enable(node).success
+    assert run_grasp(node) == 'closed_without_contact'
+    assert not node.gripper_contact
+    assert not node.start_grasp(None, None).success
+
+
+def test_stop_during_grasp_never_resumes(controller):
+    node = controller
+    assert enable(node).success
+    assert node.start_grasp(None, None).success
+    node._step_calibration_jog(node.calibration_jog['started']+3.)
+    assert node.stop(None, None).success
+    writes = len(node.bus.writes)
+    node.tick()
+    assert node.state == 'stopped' and node.calibration_jog is None
+    assert len(node.bus.writes) == writes
+
+
+def test_grasp_timeout_never_claims_contact(controller):
+    node = controller
+    assert enable(node).success
+    node.grasp_pub = MagicMock()
+    assert node.start_grasp(None, None).success
+    jog = node.calibration_jog
+    node._step_calibration_jog(jog['started'] + jog['duration'] + node.p['arrival_timeout_s'] + .1)
+    assert node.grasp_pub.publish.call_args.args[0].data == 'timeout'
+    assert node.state == 'holding' and not node.gripper_contact
+    assert node.last_written == node.measured
+
+
+def test_gripper_release_retains_existing_arm_hold_targets(controller):
+    node = controller
+    assert enable(node).success
+    held = node.bus.goals[:6]
+    node.bus.load_error[2] = 4
+    node.bus.raw = (*held[:2], held[2]-4, *held[3:], node.bus.raw[6])
+    node.tick()
+    assert node.open_gripper(None, None).success
+    finish(node)
+    assert node.bus.goals[:6] == held
