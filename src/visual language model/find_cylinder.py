@@ -54,24 +54,29 @@ def capture(output):
         rclpy.shutdown()
 
 
+def stationary_pose(folder, model, *, save=True):
+    if (folder/'arm_states.json').exists():
+        states = set(json.loads((folder/'arm_states.json').read_text()))
+        if not states or not states <= {'holding', 'stopped'}:
+            raise ValueError('arm_not_stationary')
+    sync = review(folder, model, save=save)
+    if (max(sync['arm_range_rad']) > .0062 or sync['gap_range_mm'] > .25
+            or sync['max_abs_dt_ms'] > 40 or sync['unique_pose_stamps'] < 45
+            or sync['max_fk_matrix_element_error'] > 1e-6):
+        raise ValueError('pose_unstable')
+    return np.array(sync['first']['T_B_E_m'])
+
+
 def locate(folder, extrinsic):
     report = dict(source=folder.name)
     try:
-        if (folder/'arm_states.json').exists():
-            states = set(json.loads((folder/'arm_states.json').read_text()))
-            if not states or not states <= {'holding', 'stopped'}:
-                raise ValueError('arm_not_stationary')
         center, axes, mask = detect(folder/'color.png')
         end, _, _ = detect(folder/'last/color.png')
         report.update(uv_px=center.tolist(), drift_px=float(np.linalg.norm(end-center)))
         if report['drift_px'] > 2:
             raise ValueError('target_moved')
         model = ArmModel(load_parameters(CONFIG))
-        sync = review(folder, model)
-        if (max(sync['arm_range_rad']) > .0062 or sync['gap_range_mm'] > .25
-                or sync['max_abs_dt_ms'] > 40 or sync['unique_pose_stamps'] < 45
-                or sync['max_fk_matrix_element_error'] > 1e-6):
-            raise ValueError('pose_unstable')
+        flange = stationary_pose(folder, model)
         with np.load(folder/'depth60.npz') as data:
             frames = data['z']
         u, v = np.rint(center).astype(int)
@@ -82,7 +87,7 @@ def locate(folder, extrinsic):
             raise ValueError('depth_unavailable')
         depth = float(np.median(depths[good]))
         k = np.array(json.loads((folder/'camera_info.json').read_text())['k']).reshape(3, 3)
-        transform = np.array(sync['first']['T_B_E_m']) @ extrinsic
+        transform = flange @ extrinsic
         rays = np.linalg.inv(k).T @ transform[:3, :3].T
         origin = transform[:3, 3]*1000
         z = np.median(frames, axis=0)

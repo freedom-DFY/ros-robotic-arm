@@ -10,7 +10,7 @@ from arm6_ros2.model import ArmModel, JOINT_NAMES, pose_matrix
 from d435i_probe import write_json
 
 
-def review(folder, model):
+def review(folder, model, *, save=True):
     rows = json.loads((folder / "pose_matches.json").read_text())
     with np.load(folder / "depth60.npz") as data:
         stamps = data["ns"].tolist()
@@ -47,7 +47,8 @@ def review(folder, model):
         q = row["joints"]["positions"][:6]
         summary[key] = dict(image_ns=row["image_ns"], robot_ns=row["robot_ns"],
                             dt_ms=row["dt_ms"], T_B_E_m=model.chain(q)[-1].tolist())
-    write_json(folder / "pose_review.json", summary)
+    if save:
+        write_json(folder / "pose_review.json", summary)
     return summary
 
 

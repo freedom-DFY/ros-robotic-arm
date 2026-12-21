@@ -37,6 +37,7 @@ class Controller(Node):
         self.calibration_jog = None
         self.gamepad_stream = None
         self.gripper_contact = False
+        self.lift_preload_remaining = 0
         self.reservation = None
         self.enabled = False
         self.state = 'read_only'
@@ -211,6 +212,7 @@ class Controller(Node):
                     raise ValueError('Continuous gamepad requires a stationary arm')
                 now = time.monotonic()
                 servo = ContinuousJog(self.model, self.p, gripper_contact=self.gripper_contact)
+                self.lift_preload_remaining = 0
                 self.gamepad_stream = dict(token=uuid.uuid4().hex, servo=servo,
                                            intent=np.zeros(INTENT_SIZE), last_input=now, last_step=now)
                 self._gamepad_feedback(self.gamepad_stream, 'holding', '连续控制已连接；按住 LB 推杆运动')
@@ -475,11 +477,13 @@ class Controller(Node):
             outcome = 'closed_without_contact'
         elif now-jog['started'] > jog['duration'] + self.p['arrival_timeout_s']:
             outcome = 'timeout'
-        elif jog['stalled'] is not None and now-jog['stalled'] >= .25:
+        elif jog['stalled'] is not None and now-jog['stalled'] >= 0.5:
             outcome = 'obstructed'
         if outcome:
             self.gripper_contact = outcome == 'obstructed'
             keep = preload if self.gripper_contact else 0
+            # One allowance per grasp, shared across lifts and endpoint corrections.
+            self.lift_preload_remaining = keep
             if lead > keep:
                 self._write_single_goal(6, actual+direction*keep)
             self.calibration_jog = None
@@ -568,6 +572,14 @@ class Controller(Node):
             raise ValueError('Trajectory with arm hold compensation exceeds motor limits')
         return offset + (0,)
 
+    def _is_lift(self, plan):
+        """Only compensate single segments whose main motion is upward."""
+        if len(plan.points) != 2 or not self.p['geometry_confirmed']:
+            return False
+        delta = (self.model.forward(plan.points[-1][:6])[:3, 3]
+                 - self.model.forward(plan.start[:6])[:3, 3])
+        return delta[2] > np.linalg.norm(delta[:2])
+
     def _start(self, plan, *, handle=None, future=None, tolerances=None, hold_offset=(0,)*7):
         # Planning can take longer than one feedback period. Never execute a
         # preflighted path from stale feedback or from a changed starting pose.
@@ -577,6 +589,7 @@ class Controller(Node):
         tolerances = tolerances or {}
         self.active = {
             'plan': plan, 'started': time.monotonic(), 'stable': None,
+            'lift': handle is not None and self.gripper_contact and self._is_lift(plan),
             'handle': handle, 'future': future,
             'path_tolerance': tolerances.get('path', np.full(6, self.p['max_tracking_error_rad'])),
             'goal_tolerance': tolerances.get('goal', np.full(6, self.p['arrival_tolerance_rad'])),
@@ -722,8 +735,14 @@ class Controller(Node):
 
     def _finish(self, code=0, message='Measured goal settled', outcome='succeeded'):
         active, self.active = self.active, None
-        if active is not None and active['future'] is not None and not active['future'].done():
-            active['future'].set_result((code, message, outcome))
+        if active is None:
+            return
+        if active['lift']:
+            self.get_logger().info(f'Lift gripper: goal={self.last_written[6]}, '
+                                   f'measured={self.measured[6]}, remaining={self.lift_preload_remaining}')
+        future = active['future']
+        if future is not None and not future.done():
+            future.set_result((code, message, outcome))
 
     def _hold(self, message='Stopped', outcome='aborted', *, preserve_goal=True):
         self._end_gamepad(message)
@@ -867,6 +886,16 @@ class Controller(Node):
                 self._fault(exc)
             self.status_pub.publish(String(data=self.state))
 
+    def _lift_gripper_goal(self):
+        goal = self.last_written[6]
+        direction = 1 if self.model.closed > self.model.opened else -1
+        lead = direction * (goal - self.measured[6])
+        if (self.lift_preload_remaining and goal != self.model.closed
+                and 0 <= lead < self.p['gripper_contact_preload_ticks']):
+            self.lift_preload_remaining -= 1
+            return goal + direction
+        return goal
+
     def _step(self, now):
         active = self.active
         if active['handle'] is not None and active['handle'].is_cancel_requested:
@@ -885,9 +914,10 @@ class Controller(Node):
         reference = self.model.encode(command)
         ticks = tuple(tick+offset for tick, offset in zip(reference, active['hold_offset']))
         if self.gripper_contact:
-            # A six-axis trajectory starts at the measured gap. Retain the same
-            # absolute gripper hold goal, without adding preload on each move.
-            ticks = ticks[:6] + (self.last_written[6],)
+            goal = self.last_written[6]
+            if active['lift'] and elapsed < plan.duration:
+                goal = self._lift_gripper_goal()
+            ticks = ticks[:6] + (goal,)
         if ticks != self.last_written:
             self.bus.write_positions(ticks)
             self.last_written = ticks

@@ -2,19 +2,31 @@
 
 按[分阶段科研任务清单](六轴机械臂与VLA分阶段科研任务清单.pdf)推进。采集和标定工具只读，实机抓放使用下方的独立入口。实验数据保存在工作区根目录的 `camera_runs/`，由 Git 忽略。
 
+## 步骤 09 · 颜色分割与 YOLO
+
+见[离线回放、只读采集和微调说明](步骤09.md)。`step09.py` 可在同一组 RGB-D 上对照两种方法，输出掩膜和三维观测。当前专用权重仅覆盖红色圆柱。红蓝方块实验使用[传统方法基线记录模板](step09_baseline.csv)。
+
 ## 圆柱抓放
 
-在点动面板保持已使能的俯视观察位，先启动相机。使用原腕部安装、640×480 彩色对齐深度、直径 36.4 mm 的直立红色圆柱和约 80 mm 内径的胶带圈。画面左侧留出裸桌面，圆柱顶面和空圈同时可见。在工作区根目录运行。
+先启动相机，用点动面板将已使能的机械臂停在俯视观察位。使用原腕部安装、640×480 彩色对齐深度、直径 36.4 mm 的直立红色圆柱和约 80 mm 内径的胶带圈。画面左侧留出裸桌面，圆柱顶面和空圈同时可见。以下命令从工作区根目录预览 YOLO 抓放。
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
-python3 'src/visual language model/pick_place.py'
+export YOLO_OFFLINE=true YOLO_CONFIG_DIR="$PWD/camera_runs/step09/config"
+weights="$PWD/camera_runs/step09/training/cylinder/weights/best.pt"
+.venv-yolo/bin/python 'src/visual language model/pick_place.py' --yolo-weights "$weights"
 ```
 
-默认仅从实时画面估计两个目标。确认现场净空、可随时使用面板停止并保持后，给同一命令加 `--execute` 才会执行一次抓放。每次重新定位，运行中勿伸手。轨迹记录与撤爪照片写入 `camera_runs/auto_pick/cycle_*.json` 和同名 PNG。
+默认只定位并预检八段轨迹。确认现场净空、可随时使用面板停止并保持后，给同一命令加 `--execute` 才会执行一次抓放。省略 `--yolo-weights` 可单独运行传统颜色法。轨迹记录与撤爪照片写入 `camera_runs/auto_pick/cycle_*.json` 和同名 PNG。
 
-调整夹取深度只改 [pick_geometry.py](pick_geometry.py) 的 `GRASP_HEIGHT_MM`。它是模型夹持中心沿支撑面法线的目标高度，数值越小夹得越深。当前为 13 mm，比第二轮低 1 mm。该值不代表实体指尖与桌面的距离。接近、试提和抬升高度独立设为 40、28、105 mm。新高度已完成离线回放，实机效果待验证。
+### 一次抓放的执行顺序
+
+1. [目标分割](target_segmentation.py) 用 YOLO 实例掩膜和颜色选出唯一的红圆柱。[几何定位](pick_geometry.py) 用深度拟合桌面、圆柱顶面和圈口。YOLO 无有效目标时停止。
+2. [抓放入口](pick_place.py) 先预检八段轨迹。执行前在同一观察位复拍，核对本轮目标和六轴位置。每次启动都重新定位，不读取旧试验坐标。
+3. 张爪并到达预抓取位。YOLO 模式下用近位裸桌面校正高度。接近到离桌 40 mm 后看红色轮廓，最后一次下探至 13 mm。这里的高度指夹持中心沿桌面法线的模型距离，参数为 `GRASP_HEIGHT_MM`，不代表指尖净空。
+4. [控制器](../arm6_ros2/arm6_ros2/node.py) 检测到闭爪受阻后，抓放程序核对编码器开度。试提至 28 mm、抬高至 105 mm，结合夹爪读数和红色轮廓判断有无滑移。上升阶段按位置反馈有限补紧，详见[夹取接口](../arm6_ros2/README.md#独立夹取接口)。
+5. 搬到圈口上方，复查夹持和圈心，再降至 29 mm、分步松爪、上撤 80 mm 并拍照。程序完成表示动作序列结束，入圈结果仍需用照片或复测确认。
 
 ## 启动
 

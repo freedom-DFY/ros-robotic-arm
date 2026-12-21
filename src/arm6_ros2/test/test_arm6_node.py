@@ -1034,6 +1034,67 @@ def test_grasp_stops_at_obstruction_and_preserves_hold(controller, preload):
     assert not node.gripper_contact
 
 
+def test_grasp_requires_half_second_of_stall(controller):
+    node = controller
+    assert enable(node).success
+    assert node.start_grasp(None, None).success
+    jog = node.calibration_jog
+    # 编码器固定，目标逐步推进到允许的领先量。
+    for i in range(1, 10):
+        node._step_grasp(jog['started'] + i/30, node.model.closed)
+        if jog['stalled'] is not None:
+            break
+    stalled = jog['stalled']
+    assert stalled is not None
+    node._step_grasp(stalled + 0.499, node.model.closed)
+    assert node.state == 'moving' and not node.gripper_contact
+    node._step_grasp(stalled + 0.5, node.model.closed)
+    assert node.state == 'holding' and node.gripper_contact
+
+
+def start_loaded_action(node, joint, delta):
+    start = node.model.decode(node.measured)
+    target = start.copy()
+    target[joint] += delta
+    handle = MagicMock(is_cancel_requested=False)
+    node._start(Plan(node.model, start, [target]), handle=handle)
+    return node.active['started']
+
+
+def test_lift_restores_preload_only_once_per_grasp(controller):
+    node = controller
+    node.bus.raw = (3458, 2156, 1753, 2113, 1451, 2850, 1351)
+    assert enable(node).success
+    assert run_grasp(node, 1544) == 'obstructed'
+    assert node.last_written[6] == 1549
+    started = start_loaded_action(node, 1, -.03)
+    # Replay the four ticks of settling from the real lift.
+    for i in range(5):
+        node.measured = (*node.measured[:6], 1544+i)
+        node._step(started+i/30)
+        assert node.last_written[6] == 1549+i
+    node.stop(None, None)
+    assert node.bus.goals[6] == 1553
+    started = start_loaded_action(node, 1, -.03)
+    for i in range(5):
+        node.measured = node.bus.raw
+        node._step(started+i/30)
+        assert node.last_written[6] == 1554
+    assert node.lift_preload_remaining == 0
+
+
+@pytest.mark.parametrize('joint,delta', [(0, -.03), (1, .03)])
+def test_transfer_and_descent_do_not_tighten_grasp(controller, joint, delta):
+    node = controller
+    node.bus.raw = (3458, 2156, 1753, 2113, 1451, 2850, 1351)
+    assert enable(node).success
+    assert run_grasp(node, 1544) == 'obstructed'
+    started = start_loaded_action(node, joint, delta)
+    node.measured = (*node.measured[:6], 1548)
+    node._step(started+.1)
+    assert node.last_written[6] == 1549
+
+
 def test_grasp_empty_does_not_report_obstruction(controller):
     node = controller
     assert enable(node).success

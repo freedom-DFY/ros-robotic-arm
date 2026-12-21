@@ -45,3 +45,4 @@ __pycache__/
 
 # Local RGB-D observations and laboratory measurements.
 /camera_runs/
+/.venv-yolo/
